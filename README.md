@@ -1,34 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RekapPO
 
-## Getting Started
+> Tempel chat WhatsApp pesanan, dapatkan rekap produksi dan tagihan dalam hitungan detik.
 
-First, run the development server:
+**IT Competition 2026 — HIMATIF Polindra · Cabang Web Development · Subtema Ekonomi dan Kewirausahaan**
+
+## Deskripsi
+
+RekapPO adalah aplikasi web untuk penjual sistem pre-order (PO) yang menerima pesanan lewat chat WhatsApp. Pengguna menempelkan teks chat, lalu sistem:
+
+- Membaca pesanan (nama pelanggan, produk, jumlah) secara otomatis
+- Menyediakan tabel review yang bisa diedit sebelum disimpan
+- Menghasilkan rekap produksi per sesi PO
+- Membuat tagihan per pelanggan dengan status bayar
+- Menyimpan alias produk untuk meningkatkan akurasi parsing berikutnya
+
+## Tech Stack
+
+| Lapisan | Teknologi |
+|---|---|
+| Framework | Next.js 16 (App Router) + React 19 + TypeScript strict |
+| Styling | Tailwind CSS 4 |
+| Database | PostgreSQL serverless (Neon) |
+| ORM | Drizzle ORM + drizzle-kit |
+| Auth | Better Auth |
+| Validasi | Zod |
+| Package manager | pnpm |
+| Hosting | Vercel |
+
+## Prasyarat
+
+- Node.js 20+ (LTS)
+- pnpm 9+
+- Database PostgreSQL (Neon / lokal)
+
+## Instalasi Lokal
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# 1. Clone repo
+git clone https://github.com/fidiakacoderlearner/RekapPO.git
+cd RekapPO
+
+# 2. Install dependencies
+pnpm install
+
+# 3. Salin environment
+cp .env.example .env.local
+# Edit .env.local, isi DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL
+
+# 4. Jalankan migrasi database
+pnpm db:migrate
+
+# 5. Jalankan dev server
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-## Learn More
+| Perintah | Fungsi |
+|---|---|
+| `pnpm dev` | Dev server |
+| `pnpm build` | Build produksi |
+| `pnpm start` | Jalankan hasil build |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | TypeScript check |
+| `pnpm db:generate` | Generate migrasi Drizzle |
+| `pnpm db:migrate` | Apply migrasi ke database |
 
-To learn more about Next.js, take a look at the following resources:
+## Struktur Direktori
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/                # App Router pages & API routes
+  components/         # UI components
+  config/             # Konfigurasi aplikasi
+  db/                 # Drizzle schema
+  lib/                # Business logic & helpers
+    auth/             # Better Auth config
+    data/             # Data access layer
+    domain/           # Parser & domain logic
+    services/         # Service functions
+docs/
+  PRD.md              # Product Requirements Document
+  CONTRACT.md         # Technical contract
+  Guidebook.md        # Guidebook lomba
+design-system/
+  rekappo/MASTER.md   # Design tokens & rules
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Data Demo
 
-## Deploy on Vercel
+Semua data demo bersifat **fiktif** dan berlabel simulasi. Tidak ada data pelanggan asli yang disimpan di repo.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Lisensi
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Lihat `docs/LICENSES.md` (dibuat saat penambahan dependensi).
+
+## Catatan
+
+Proyek ini dibuat untuk **IT Competition 2026** dan tidak untuk penggunaan komersial tanpa izin.

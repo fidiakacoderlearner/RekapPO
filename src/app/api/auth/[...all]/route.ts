@@ -1,9 +1,4 @@
-import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth/auth";
 
-export const GET = async () => {
-  return NextResponse.json({ message: "Better Auth not configured" });
-};
-
-export const POST = async () => {
-  return NextResponse.json({ message: "Better Auth not configured" });
-}
+export const GET = auth.handler;
+export const POST = auth.handler;
