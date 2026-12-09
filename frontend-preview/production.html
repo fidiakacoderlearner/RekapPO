@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RekapPO - Rekap Produksi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js" defer></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        colors: {
+          primary: '#0D9488',
+          secondary: '#D97706',
+          background: '#F0FDFA',
+          foreground: '#134E4A',
+          card: '#FFFFFF',
+          muted: '#E8F1F4',
+          border: '#5EEAD4',
+          destructive: '#DC2626',
+        },
+        fontFamily: {
+          sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+        },
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      .print-break { page-break-inside: avoid; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-background text-foreground min-h-screen">
+
+  <div class="max-w-4xl mx-auto p-4 sm:p-6">
+    
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6 animate-fade-in">
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+          <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4 4-4m0 0l4 4-4 4m6-4a2 2 0 01-4 0 2 2 0 014 0Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-foreground">RekapPO</h1>
+          <p class="text-sm text-muted">Rekap Produksi - Sesi Musim Panen</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-3 no-print">
+        <button 
+          id="print-btn"
+          class="px-4 py-2 rounded-lg bg-card text-primary font-medium text-sm hover:bg-muted transition-colors border border-border touch-target"
+          aria-label="Cetak"
+        >
+          <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          Cetak
+        </button>
+        <button 
+          id="export-btn"
+          class="px-4 py-2 rounded-lg bg-primary text-white font-medium text-sm hover:bg-emerald-700 transition-colors touch-target no-print"
+          aria-label="Ekspor CSV"
+        >
+          <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          Ekspor CSV
+        </button>
+      </div>
+    </header>
+    
+    <!-- Session Info -->
+    <section class="bg-card rounded-lg p-4 sm:p-6 mb-6 animate-fade-in" style="transition-delay: 100ms;">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <p class="text-xs text-muted-foreground mb-1">Nama Sesi</p>
+          <p class="text-lg font-bold text-foreground">Sesi Musim Panen</p>
+        </div>
+        <div>
+          <p class="text-xs text-muted-foreground mb-1">Tanggal Tutup</p>
+          <p class="text-lg font-bold text-foreground">20 Des 2026</p>
+        </div>
+        <div>
+          <p class="text-xs text-muted-foreground mb-1">Total Pesanan</p>
+          <p class="text-lg font-bold text-foreground">12</p>
+        </div>
+        <div>
+          <p class="text-xs text-muted-foreground mb-1">Total Item</p>
+          <p class="text-lg font-bold text-foreground">28</p>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Production Table -->
+    <section class="bg-card rounded-lg p-6 animate-fade-in" style="transition-delay: 200ms;">
+      <h2 class="text-xl font-semibold text-foreground mb-4">Total Produksi per Produk</h2>
+      
+      <div class="overflow-x-auto">
+        <table class="min-w-full print-break">
+          <thead>
+            <tr class="text-left border-b border-border text-muted-foreground">
+              <th class="py-4 font-medium text-sm">Produk</th>
+              <th class="py-4 font-medium text-sm text-right">Total Qty</th>
+              <th class="py-4 font-medium text-sm text-right">Harga Satuan</th>
+              <th class="py-4 font-medium text-sm text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr class="hover:bg-muted/50 transition-colors">
+              <td class="py-4 font-medium text-sm text-foreground">Brownies Coklat</td>
+              <td class="py-4 text-right font-medium text-sm">14</td>
+              <td class="py-4 text-right text-sm">Rp 25.000</td>
+              <td class="py-4 text-right font-bold text-primary">Rp 350.000</td>
+            </tr>
+            <tr class="hover:bg-muted/50 transition-colors">
+              <td class="py-4 font-medium text-sm text-foreground">Lemper</td>
+              <td class="py-4 text-right font-medium text-sm">8</td>
+              <td class="py-4 text-right text-sm">Rp 15.000</td>
+              <td class="py-4 text-right font-bold text-primary">Rp 120.000</td>
+            </tr>
+            <tr class="hover:bg-muted/50 transition-colors">
+              <td class="py-4 font-medium text-sm text-foreground">Resol Mayo</td>
+              <td class="py-4 text-right font-medium text-sm">6</td>
+              <td class="py-4 text-right text-sm">Rp 12.000</td>
+              <td class="py-4 text-right font-bold text-primary">Rp 72.000</td>
+            </tr>
+            <tr class="hover:bg-muted/50 transition-colors">
+              <td class="py-4 font-medium text-sm text-foreground">Kue Nastar</td>
+              <td class="py-4 text-right font-medium text-sm">12</td>
+              <td class="py-4 text-right text-sm">Rp 20.000</td>
+              <td class="py-4 text-right font-bold text-primary">Rp 240.000</td>
+            </tr>
+            <tr class="hover:bg-muted/50 transition-colors">
+              <td class="py-4 font-medium text-sm text-foreground">Bolu Pandan</td>
+              <td class="py-4 text-right font-medium text-sm">4</td>
+              <td class="py-4 text-right text-sm">Rp 30.000</td>
+              <td class="py-4 text-right font-bold text-primary">Rp 120.000</td>
+            </tr>
+            <tr class="hover:bg-muted/50 transition-colors">
+              <td class="py-4 font-medium text-sm text-foreground">Bolu Keju</td>
+              <td class="py-4 text-right font-medium text-sm">3</td>
+              <td class="py-4 text-right text-sm">Rp 30.000</td>
+              <td class="py-4 text-right font-bold text-primary">Rp 90.000</td>
+            </tr>
+          </tbody>
+          <tfoot class="border-t-2 border-border">
+            <tr class="bg-muted/50">
+              <td class="py-4 font-bold text-sm text-foreground">TOTAL</td>
+              <td class="py-4 text-right font-bold text-sm">47</td>
+              <td class="py-4 text-right text-sm">—</td>
+              <td class="py-4 text-right font-bold text-primary text-lg">Rp 992.000</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+    
+    <!-- Detail per Customer (Expandable) -->
+    <section class="bg-card rounded-lg p-6 mt-6 animate-fade-in" style="transition-delay: 300ms;">
+      <h2 class="text-xl font-semibold text-foreground mb-4">Detail per Pelanggan</h2>
+      
+      <div class="space-y-3" id="customer-details">
+        <!-- Data rendered via Alpine -->
+      </div>
+    </section>
+    
+    <!-- Print Note -->
+    <div class="mt-6 p-4 bg-muted/50 rounded-lg text-center text-sm text-muted-foreground no-print">
+      Gunakan tombol <strong>Cetak</strong> (Ctrl+P) untuk menyimpan ke PDF atau mencetak fisik.
+    </div>
+    
+  </div>
+  
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('productionStore', () => ({
+        products: [
+          { name: 'Brownies Coklat', qty: 14, price: 25000 },
+          { name: 'Lemper', qty: 8, price: 15000 },
+          { name: 'Resol Mayo', qty: 6, price: 12000 },
+          { name: 'Kue Nastar', qty: 12, price: 20000 },
+          { name: 'Bolu Pandan', qty: 4, price: 30000 },
+          { name: 'Bolu Keju', qty: 3, price: 30000 },
+        ],
+        
+        customers: [
+          { name: 'Rina Sari', items: ['Brownies Coklat x2', 'Lemper x1'] },
+          { name: 'Budi Setiawan', items: ['Kue Nastar x3', 'Oles Coklat x1'] },
+          { name: 'Siti Wulandari', items: ['Bolu Pandan x2', 'Bolu Keju x1'] },
+          { name: 'Andi Pratama', items: ['Brownies Coklat x2', 'Resol Mayo x2'] },
+          { name: 'Dewi Sartika', items: ['Lemper x2', 'Brownies Coklat x1'] },
+          { name: 'Eko Prasetyo', items: ['Kue Nastar x2', 'Bolu Pandan x1'] },
+          { name: 'Fitri Handayani', items: ['Bolu Keju x2', 'Resol Mayo x2'] },
+          { name: 'Gunawan', items: ['Brownies Coklat x2', 'Kue Nastar x2', 'Lemper x1'] },
+          { name: 'Hana', items: ['Bolu Pandan x1', 'Bolu Keju x1'] },
+          { name: 'Ilham', items: ['Resol Mayo x2', 'Brownies Coklat x1'] },
+          { name: 'Joko', items: ['Lemper x2', 'Kue Nastar x1'] },
+          { name: 'Kartika', items: ['Brownies Coklat x1', 'Oles Coklat x2'] },
+        ],
+        
+        init() {
+          this.renderCustomers();
+        },
+        
+        renderCustomers() {
+          const container = document.getElementById('customer-details');
+          container.innerHTML = this.customers.map(c => `
+            <details class="group border border-border rounded-lg p-4 hover:border-primary/50 transition-colors">
+              <summary class="flex items-center justify-between cursor-pointer font-medium text-foreground">
+                <span>${c.name}</span>
+                <svg class="w-5 h-5 text-muted group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </summary>
+              <div class="mt-3 pt-3 border-t border-border">
+                <ul class="space-y-1">
+                  ${c.items.map(item => `
+                    <li class="flex justify-between text-sm">
+                      <span class="text-muted">${item}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            </details>
+          `).join('');
+        }
+      }));
+    });
+  </script>
+</body>
+</html>

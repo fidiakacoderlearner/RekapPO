@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RekapPO - Impor Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js" defer></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        colors: {
+          primary: '#0D9488',
+          secondary: '#D97706',
+          background: '#F0FDFA',
+          foreground: '#134E4A',
+          card: '#FFFFFF',
+          muted: '#E8F1F4',
+          border: '#5EEAD4',
+          destructive: '#DC2626',
+        },
+        fontFamily: {
+          sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+        },
+      }
+    }
+  </script>
+  <style>
+    @layer utilities {
+      /* Custom badge styles */
+      .badge-pattern {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1;
+      }
+      
+      .badge-pattern-sedang {
+        background: #FEF3C7;
+        color: #92400E;
+      }
+      .badge-pattern-low {
+        background: #FEE2E2;
+        color: #991B1B;
+      }
+      .badge-pattern-high {
+        background: #CCFBF1;
+        color: #134E4A;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-background text-foreground min-h-screen">
+
+  <div class="max-w-2xl mx-auto p-4 sm:p-6">
+    
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6 animate-fade-in">
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+          <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4 4-4m0 0l4 4-4 4m6-4a2 2 0 01-4 0 2 2 0 014 0Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-foreground">RekapPO</h1>
+          <p class="text-sm text-muted">Impor Chat WhatsApp</p>
+        </div>
+      </div>
+      
+      <div>
+        <a href="#" class="text-sm text-primary hover:underline" aria-label="Bantuan">
+          Bantu kami perbaiki
+        </a>
+      </div>
+    </header>
+    
+    <!-- Instructions -->
+    <section class="bg-card rounded-lg p-6 mb-8 animate-fade-in" style="transition-delay: 100ms;">
+      <h2 class="text-xl font-semibold text-foreground mb-3">Cara Impor</h2>
+      <ol class="list-decimal list-inside text-sm text-foreground space-y-2">
+        <li>Salin teks chat WhatsApp yang berantukan</li>
+        <li>Tempel di area di bawah ini</li>
+        <li>Klik "Proses Parser" untuk melihat hasil</li>
+        <li>Koreksi baris yang ditandai butuh review</li>
+        <li>Setujui dan dapatkan rekap produksi + tagihan</li>
+      </ol>
+      <p class="text-xs text-muted-foreground mt-4">Contoh format: <code>2x brownies coklat, 1 box lemper, Alamat: gg mawar no 4, sudah tf ya kak</code></p>
+    </section>
+    
+    <!-- Text Area -->
+    <section class="bg-card rounded-lg p-6 sm:p-8 mb-8 animate-fade-in" style="transition-delay: 200ms;">
+      <h2 class="text-xl font-semibold text-foreground mb-4">Tempel Chat Di Sini</h2>
+      
+      <div class="relative">
+        <textarea 
+          id="chat-text"
+          name="chat-text"
+          rows="12"
+          class="w-full px-4 py-3 rounded-lg border border-border text-sm font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors resize-y"
+          placeholder="Contoh: kak pesan brownies 2 ya\nAtas nama: Andi\nsudah tf ya kak\nAlamat: gg mawar no 4"
+          maxlength="204800"
+          aria-label="Teks chat WhatsApp"
+        ></textarea>
+        <p class="absolute right-3 top-3 text-xs text-muted-foreground">Maks 204.800 karakter</p>
+        <p class="absolute right-3 bottom-3 text-xs text-muted-foreground" id="char-count">0 / 204800</p>
+      </div>
+      
+      <div class="mt-4 flex gap-3">
+        <button 
+          id="process-btn"
+          type="button"
+          class="flex-1 btn-primary py-3 rounded-lg font-medium text-sm touch-target"
+          aria-label="Proses parser"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-2h-2V7a2 2 0 012-2h2v12h-2zM5 13a2 2 0 012-4h6a2 2 0 012 4v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 1v2m0 16v-2m2-2h2m-2-2h-2m7 4h.01M19 13a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          Proses Parser
+        </button>
+        <button 
+          id="clear-btn"
+          type="button"
+          class="btn-secondary py-3 rounded-lg font-medium text-sm w-24 touch-target"
+          aria-label="Bersihkan"
+        >
+          Bersihkan
+        </button>
+      </div>
+    </section>
+    
+    <!-- Parser Results Preview -->
+    <section id="results-section" class="bg-card rounded-lg p-6 sm:p-8 hidden animate-fade-in" style="transition-delay: 300ms;">
+      <h2 class="text-xl font-semibold text-foreground mb-4">Hasil Parsing</h2>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <p class="text-sm text-muted-foreground mb-2">Total Pesanan</p>
+          <p class="text-2xl font-bold" id="result-total">0</p>
+        </div>
+        <div>
+          <p class="text-sm text-muted-foreground mb-2">Total Item</p>
+          <p class="text-2xl font-bold" id="result-items">0</p>
+        </div>
+        <div>
+          <p class="text-sm text-muted-foreground mb-2">Perlu Review</p>
+          <p class="text-2xl font-bold text-red-600" id="result-review">0</p>
+        </div>
+        <div>
+          <p class="text-sm text-muted-foreground mb-2">Confidence Tinggi</p>
+          <p class="text-2xl font-bold text-green-600" id="result-high">0</p>
+        </div>
+      </div>
+      
+      <div class="mt-6 overflow-x-auto">
+        <table class="min-w-full table-responsive">
+          <thead>
+            <tr class="text-left border-b border-border text-muted-foreground">
+              <th class="py-3 font-medium text-sm">#</th>
+              <th class="py-3 font-medium text-sm">Pelanggan</th>
+              <th class="py-3 font-medium text-sm">Produk</th>
+              <th class="py-3 font-medium text-sm">Qty</th>
+              <th class="py-3 font-medium text-sm">Keyakinan</th>
+              <th class="py-3 font-medium text-sm">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="result-table">
+            <!-- Data akan diisi oleh Alpine -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+    
+  </div>
+  
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('parserStore', () => ({
+        rawText: '',
+        parsedResults: [],
+        isProcessing: false,
+        
+        init() {
+          this.updateCharCount();
+        },
+        
+        updateCharCount() {
+          const len = this.rawText.length;
+          document.getElementById('char-count').textContent = len + ' / 204800';
+        },
+        
+        async process() {
+          if (!this.rawText.trim()) {
+            alert('Teks chat tidak boleh kosong');
+            return;
+          }
+          if (this.isProcessing) return;
+          
+          this.isProcessing = true;
+          document.getElementById('process-btn').disabled = true;
+          document.getElementById('process-btn').textContent = 'Sedang diproses...';
+          
+          try {
+            // Simulate parser processing
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // Parse mock data based on input
+            const lines = this.rawText.split('\n');
+            const orders = [];
+            
+            let orderId = 1;
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed) continue;
+              
+              // Simple parsing logic for demo
+              const qtyMatch = trimmed.match(/^(\d{1,3})\s*(x|X)?\s*(.+)/i);
+              const nameMatch = trimmed.match(/^(?:\d{1,3}\s*)?(.+)$/);
+              
+              if (qtyMatch) {
+                const qty = parseInt(qtyMatch[1]);
+                const name = (qtyMatch[3] || trimmed).trim();
+                orders.push({
+                  id: orderId++,
+                  customer_name: 'Pelanggan ' + orderId,
+                  product_name: name,
+                  qty: qty,
+                  confidence: qty > 1 ? 'sedang' : 'tinggi',
+                  needs_review: qty > 2 || !nameMatch
+                });
+              } else {
+                // Single item without quantity
+                orders.push({
+                  id: orderId++,
+                  customer_name: 'Pelanggan ' + orderId,
+                  product_name: trimmed,
+                  qty: 1,
+                  confidence: 'rendah',
+                  needs_review: true
+                });
+              }
+            }
+            
+            this.parsedResults = orders;
+            
+            // Update DOM
+            document.getElementById('result-total').textContent = orders.length;
+            document.getElementById('result-items').textContent = orders.reduce((sum, o) => sum + o.qty, 0);
+            
+            const reviewCount = orders.filter(o => o.needs_review).length;
+            document.getElementById('result-review').textContent = reviewCount;
+            
+            const highCount = orders.filter(o => o.confidence === 'tinggi').length;
+            document.getElementById('result-high').textContent = highCount;
+            
+            document.getElementById('results-section').classList.remove('hidden');
+            
+            // Render table
+            const tbody = document.getElementById('result-table');
+            tbody.innerHTML = this.parsedResults.map((o, i) => `
+              <tr class="border-b border-border last:border-0">
+                <td class="py-3 font-medium text-sm">${i + 1}</td>
+                <td class="py-3 font-medium text-sm">${o.customer_name}</td>
+                <td class="py-3 font-medium text-sm">${o.product_name}</td>
+                <td class="py-3 font-medium text-sm">${o.qty}</td>
+                <td class="py-3 font-medium text-sm">
+                  <span class="badge-pattern badge-pattern-${o.confidence}">
+                    ${o.confidence}
+                  </span>
+                </td>
+                <td class="py-3 font-medium text-right">
+                  <a href="#" class="text-primary hover:underline text-sm">Review</a>
+                </td>
+              </tr>
+            `).join('');
+            
+          } catch (error) {
+            console.error(error);
+            alert('Terjadi kesalahan saat memproses parser');
+          } finally {
+            this.isProcessing = false;
+            document.getElementById('process-btn').disabled = false;
+            document.getElementById('process-btn').textContent = 'Proses Parser';
+          }
+        }
+      }));
+      
+      Alpine.store('parserStore').init();
+    });
+    
+    // Char count listener
+    document.getElementById('chat-text')?.addEventListener('input', (e) => {
+      const len = e.target.value.length;
+      document.getElementById('char-count').textContent = len + ' / 204800';
+    });
+    
+    // Button listeners
+    document.getElementById('process-btn')?.addEventListener('click', () => {
+      const textarea = document.getElementById('chat-text');
+      if (Alpine.getStore('parserStore')) {
+        Alpine.getStore('parserStore').process();
+      }
+    });
+    
+    document.getElementById('clear-btn')?.addEventListener('click', () => {
+      document.getElementById('chat-text').value = '';
+      if (Alpine.getStore('parserStore')) {
+        Alpine.getStore('parserStore').rawText = '';
+        document.getElementById('results-section').classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

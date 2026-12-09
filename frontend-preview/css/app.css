@@ -1,0 +1,176 @@
+/* RekapPO Design System - Custom Components */
+/* Based on design-system/rekappo/MASTER.md */
+
+/* Custom scrollbar for webkit */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #E8F1F4;
+}
+::-webkit-scrollbar-thumb {
+  background: #5EEAD4;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0D9488;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Focus visible for accessibility */
+:focus-visible {
+  outline: 2px solid #0D9488;
+  outline-offset: 2px;
+}
+
+/* Touch target minimum */
+.btn-touch,
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Flat design card */
+.card-flat {
+  background: #FFFFFF;
+  border: 1px solid #E8F1F4;
+  border-radius: 8px;
+  transition: all 200ms ease;
+}
+
+.card-flat:hover {
+  border-color: #5EEAD4;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Status badges */
+.badge-confidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.badge-confidence-tinggi {
+  background: #CCFBF1;
+  color: #134E4A;
+}
+
+.badge-confidence-sedang {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.badge-confidence-rendah {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.badge-confidence-tidak-dikenali {
+  background: #E8F1F4;
+  color: #475569;
+}
+
+/* Payment status badges */
+.badge-payment {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.badge-payment-belum {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.badge-payment-dp {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.badge-payment-lunas {
+  background: #CCFBF1;
+  color: #134E4A;
+}
+
+/* Tab styles */
+.tab-active {
+  background: #0D9488;
+  color: #FFFFFF;
+}
+
+.tab-inactive {
+  background: #FFFFFF;
+  color: #475569;
+  border: 1px solid #E8F1F4;
+}
+
+/* Table responsive */
+@media (max-width: 768px) {
+  .table-responsive {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  body {
+    background: white !important;
+  }
+  
+  .card-flat {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 200ms ease-out;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-slide-in {
+  animation: slideIn 200ms ease-out;
+}

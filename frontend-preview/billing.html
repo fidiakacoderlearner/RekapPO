@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RekapPO - Tagihan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js" defer></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-background text-foreground min-h-screen">
+
+  <div class="max-w-4xl mx-auto p-4 sm:p-6">
+    
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6 animate-fade-in">
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+          <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4 4-4m0 0l4 4-4 4m6-4a2 2 0 01-4 0 2 2 0 014 0Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-foreground">RekapPO</h1>
+          <p class="text-sm text-muted">Tagihan per Pelanggan</p>
+        </div>
+      </div>
+      
+      <button 
+        id="export-btn"
+        class="px-4 py-2 rounded-lg bg-primary text-white font-medium text-sm hover:bg-emerald-700 transition-colors border border-border touch-target no-print"
+        aria-label="Ekspor CSV"
+      >
+        <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2z"/>
+        </svg>
+        Ekspor CSV
+      </button>
+    </header>
+    
+    <!-- Customer List -->
+    <section class="bg-card rounded-lg p-6 sm:p-8 mb-6 animate-fade-in" style="transition-delay: 100ms;">
+      <h2 class="text-xl font-semibold text-foreground mb-4">Tagihan Per Pelanggan</h2>
+      
+      <div class="space-y-3">
+        ${this.customers.map(c => `
+          <div class="bg-card rounded-lg p-5 shadow-sm border border-border">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-5 h-5 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4m6 6v6m-3.5-9H10.5A6.5 6.5 0 0118.5 3v.5a3.5 3.5 0 016.5 6.5h3a2 2 0 012 2v3.5a2 2 0 01-2 2h-3.5m-4 8h.01M17 11a2 2 0 010 4h-4a2 2 0 00-2 4h-1m3-3h.01M9 21h.01M15 9.25a3 3 0 11-4.5 0 3 3 0 014.5 0z"/>
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <p class="text-sm font-medium text-foreground">${c.name}</p>
+                  <p class="text-xs text-muted-foreground">081234567890 · 2026-12-09</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mt-4 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <p class="text-sm font-medium text-foreground">Total Pesanan</p>
+                  <p class="text-sm text-muted-foreground">${c.totalPesanan}</p>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-foreground">Total Item</p>
+                  <p class="text-sm text-muted-foreground">${c.totalItem}</p>
+                </div>
+              </div>
+              
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <p class="text-sm font-medium text-foreground">Total Qty</p>
+                  <p class="text-sm text-muted-foreground">${c.totalQty}</p>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-foreground">Subtotal</p>
+                  <p class="text-sm text-muted-foreground">${c.subtotal}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        
+        <div class="mt-6 pt-4 border-t border-border">
+          <p class="text-xs text-muted-foreground">Data fiktif untuk demo</p>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Invoice Detail Table -->
+    <section class="bg-card rounded-lg p-6 sm:p-8 mb-6 animate-fade-in" style="transition-delay: 200ms;">
+      <h2 class="text-xl font-semibold text-foreground mb-4">Detail Tagihan</h2>
+      
+      <table class="min-w-full divide-y divide-border print-break">
+        <thead>
+          <tr class="text-left border-b border-border text-muted-foreground">
+            <th class="py-4 font-medium text-sm">Pelanggan</th>
+            <th class="py-4 font-medium text-sm text-right">Produk</th>
+            <th class="py-4 font-medium text-sm text-right">Qty</th>
+            <th class="py-4 font-medium text-sm text-right">Unit Price</th>
+            <th class="py-4 font-medium text-sm text-right">Subtotal</th>
+            <th class="py-4 font-medium text-sm text-right">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          ${this.customers.map(c => `
+            <tr class="hover:bg-muted/50 transition-colors">
+              <td class="py-4 font-medium text-sm text-foreground">${c.name}</td>
+              <td class="py-4 text-right font-medium text-sm">${c.items.find(i => c.items[i].product_name === 'Brownies Coklat' || c.items.find(i => c.items[i].product_name === 'Lemper') ? 'Brownies Coklat' : ''}</td>
+              <td class="py-4 text-right font-medium text-sm">${c.totalQty}</td>
+              <td class="py-4 text-right text-sm">Rp ${c.totalPrice}</td>
+              <td class="py-4 text-right font-bold text-primary">${c.totalPrice * c.totalQty}</td>
+              <td class="py-4 text-right font-medium text-muted-foreground">${c.status}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </section>
+    
+  </div>
+  
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('billingStore', () => ({
+        customers: [
+          { name: 'Rina Sari', totalPesanan: 2, totalItem: 45, totalPrice: 45000, status: 'belum' },
+          { name: 'Budi Setiawan', totalPesanan: 3, totalItem: 32, totalPrice: 32000, status: 'dp' },
+          { name: 'Siti Wulandari', totalPesanan: 2, totalItem: 67, totalPrice: 67000, status: 'lunas' },
+          { name: 'Andi Pratama', totalPesanan: 2, totalItem: 20, totalPrice: 20000, status: 'belum' },
+          { name: 'Dewi Sartika', totalPesanan: 2, totalItem: 18, totalPrice: 18000, status: 'belum' },
+          { name: 'Eko Prasetyo', totalPesanan: 2, totalItem: 22, totalPrice: 22000, status: 'dp' },
+          { name: 'Fitri Handayani', totalPesanan: 2, totalItem: 26, totalPrice: 26000, status: 'lunas' },
+          { name: 'Gunawan', totalPesanan: 2, totalItem: 30, totalPrice: 30000, status: 'belum' },
+          { name: 'Hana', totalPesanan: 1, totalItem: 14, totalPrice: 14000, status: 'dp' },
+          { name: 'Ilham', totalPesanan: 1, totalItem: 16, totalPrice: 16000, status: 'belum' },
+          { name: 'Kartika', totalPesanan: 1, totalItem: 15, totalPrice: 15000, status: 'lunas' },
+          { name: 'Joko', totalPesanan: 1, totalItem: 12, totalPrice: 12000, status: 'belum' },
+          { name: 'Kartika', totalPesanan: 1, totalItem: 15, totalPrice: 15000, status: 'lunas' },
+        ],
+        
+        init() {},
+        
+        renderCustomers() {
+          const container = document.getElementById('customer-list');
+          container.innerHTML = this.customers.map(c => `
+            <div class="bg-card rounded-lg p-4 shadow-sm border border-border">
+              <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4m6 6v6m-3.5-9H10.5A6.5 6.5 0 0118.5 3v.5a3.5 3.5 0 016.5 6.5h3a2 2 0 012 2v3.5a2 2 0 01-2 2H7a2 2 0 01-2-2v-6z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium text-foreground">${c.name}</p>
+                    <p class="text-xs text-muted-foreground">${c.totalPesanan} pesan / ${c.totalItem} item</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      }));
+    });
+  </script>
+</body>
+</html>

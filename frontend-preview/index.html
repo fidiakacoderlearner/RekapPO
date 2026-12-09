@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RekapPO - Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js" defer></script>
+  <link rel="stylesheet" href="/~rsms/inter/inter.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        colors: {
+          primary: '#0D9488',
+          secondary: '#D97706',
+          background: '#F0FDFA',
+          foreground: '#134E4A',
+          card: '#FFFFFF',
+          muted: '#E8F1F4',
+          border: '#5EEAD4',
+          destructive: '#DC2626',
+        },
+        fontFamily: {
+          sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+        },
+      }
+    }
+  </script>
+  <style>
+    @layer utilities {
+      .noise-overlay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter name='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        opacity: 0.02;
+        z-index: 9999;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-background text-foreground min-h-screen">
+  
+  <!-- Noise overlay -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+  
+  <div class="max-w-7xl mx-auto p-4 sm:p-6">
+    
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6 animate-fade-in">
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+          <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4 4-4m0 0l4 4-4 4m6-4a2 2 0 01-4 0 2 2 0 014 0Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-foreground">RekapPO</h1>
+          <p class="text-sm text-muted">Selamat datang, Penjual</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <button class="btn-secondary px-4 py-2 rounded-lg text-sm text-primary hover:opacity-90 transition-opacity" aria-label="Notifikasi">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 12a10 10 0 1120 0 10 10 0 01-20 0z"/>
+          </svg>
+        </button>
+        <button class="hidden sm:block btn-secondary px-4 py-2 rounded-lg text-sm text-primary hover:opacity-90 transition-opacity" aria-label="Setelan">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 01-4 4v6h4a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6a2 2 0 012-2h4v-6a4 4 0 01-4-4Z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 9l10 10"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="L12 12l4 4"/>
+          </svg>
+        </button>
+        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-full bg-muted">
+          <span class="text-xs text-muted-foreground">IDR</span>
+          <span class="font-medium" id="total-pemasukan">0</span>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 animate-fade-in" style="transition-delay: 100ms;">
+      <div class="card-flat p-5 rounded-lg h-full">
+        <p class="text-xs text-muted-foreground mb-2">Total Pesanan</p>
+        <p class="text-3xl font-bold" id="total-pesanan">0</p>
+      </div>
+      <div class="card-flat p-5 rounded-lg h-full">
+        <p class="text-xs text-muted-foreground mb-2">Total Nilai</p>
+        <p class="text-3xl font-bold" id="total-nilai">Rp 0</p>
+      </div>
+      <div class="card-flat p-5 rounded-lg h-full">
+        <p class="text-xs text-muted-foreground mb-2">Status Bayar</p>
+        <p class="text-3xl font-bold" id="total-lunas">0 lunas</p>
+      </div>
+      <div class="card-flat p-5 rounded-lg h-full">
+        <p class="text-xs text-muted-foreground mb-2">Sesi PO Aktif</p>
+        <p class="text-3xl font-bold" id="total-sesi">0</p>
+      </div>
+    </div>
+    
+    <!-- Po Sessions List -->
+    <section class="bg-card rounded-lg p-6 sm:p-8 animate-fade-in" style="transition-delay: 200ms;">
+      <h2 class="text-xl font-semibold text-foreground mb-4">Sesi PO Terbaru</h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-full table-responsive">
+          <thead>
+            <tr class="text-left border-b border-border text-muted-foreground">
+              <th class="py-4 font-medium text-sm">Nama PO</th>
+              <th class="py-4 font-medium text-sm">Tutup</th>
+              <th class="py-4 font-medium text-sm">Total</th>
+              <th class="py-4 font-medium text-sm">Status</th>
+              <th class="py-4 font-medium text-sm text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="po-list">
+            <!-- Data akan diisi oleh Alpine -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+    
+    <!-- Recent Activity -->
+    <section class="bg-card rounded-lg p-6 sm:p-8 mt-8 animate-fade-in" style="transition-delay: 300ms;">
+      <h2 class="text-xl font-semibold text-foreground mb-4">Aktivitas Terbaru</h2>
+      <div class="space-y-4">
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13a2 2 0 100 4h-2m-6 0a2 2 0 100 4h2m6.364-1.636l-.707-.707m4.949 2.829l-.707.707M5.836 5.836l.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0zm0 0a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+          </div>
+          <div class="flex-1 pt-1">
+            <p class="text-sm text-foreground">2 baru keluar</p>
+            <p class="text-xs text-muted-foreground">2 menit lalu</p>
+          </div>
+        </div>
+        
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+          </div>
+          <div class="flex-1 pt-1">
+            <p class="text-sm text-foreground">Export CSV siap</p>
+            <p class="text-xs text-muted-foreground">1 menit lalu</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+  </div>
+  
+  <script>
+    // Initialize Alpine
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('poStore', () => ({
+        poSessions: [
+          { id: 1, name: 'Sesi Musim Panen', closes_on: '2026-12-20', total: 45, total_nilai: 1250000, lunas: 38, is_active: true },
+          { id: 2, name: 'Sela Pre-Bulan Pajak', closes_on: '2026-12-15', total: 23, total_nilai: 680000, lunas: 15, is_active: true },
+          { id: 3, name: 'Sesi Ulang Tahun', closes_on: '2026-12-25', total: 67, total_nilai: 2100000, lunas: 52, is_active: true },
+        ],
+        totalPemasukan: 4030000,
+        
+        init() {
+          this.updateTotals();
+        },
+        
+        updateTotals() {
+          const total = this.poSessions.reduce((sum, s) => sum + s.total, 0);
+          const nilai = this.poSessions.reduce((sum, s) => sum + s.total_nilai, 0);
+          const lunas = this.poSessions.reduce((sum, s) => sum + s.lunas, 0);
+          
+          document.getElementById('total-pesanan').textContent = total;
+          document.getElementById('total-nilai').textContent = 'Rp ' + nilai.toLocaleString('id-ID');
+          document.getElementById('total-lunas').textContent = lunas + ' lunas';
+          document.getElementById('total-sesi').textContent = this.poSessions.filter(s => s.is_active).length;
+        }
+      }));
+      
+      Alpine.store('poStore').init();
+    });
+  </script>
+</body>
+</html>
