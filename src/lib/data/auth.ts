@@ -1,7 +1,15 @@
-export const requireUser = async (userId: string | null) => {
-  if (!userId) {
-    throw new Error("Not authenticated");
+import { auth } from "@/lib/auth/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+
+export const requireUser = async () => {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    redirect("/login");
   }
-  // Logic to fetch user from DB using userId, checks existence/permissions
-  return { userId }; // Placeholder return
+
+  return session.user;
 };
