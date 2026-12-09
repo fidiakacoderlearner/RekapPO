@@ -1,191 +1,332 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RekapPO - Dashboard</title>
+  <title>RekapPO — Dashboard Penjual</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js" defer></script>
-  <link rel="stylesheet" href="/~rsms/inter/inter.css">
   <script>
     tailwind.config = {
       theme: {
-        colors: {
-          primary: '#0D9488',
-          secondary: '#D97706',
-          background: '#F0FDFA',
-          foreground: '#134E4A',
-          card: '#FFFFFF',
-          muted: '#E8F1F4',
-          border: '#5EEAD4',
-          destructive: '#DC2626',
-        },
-        fontFamily: {
-          sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
-        },
+        extend: {
+          colors: {
+            brand: { 50: '#F0FDFA', 100: '#CCFBF1', 200: '#99F6E4', 500: '#14B8A6', 600: '#0D9488', 700: '#0F766E', 900: '#134E4A' },
+            cta: { 500: '#F97316', 600: '#EA580C', 700: '#C2410C' }
+          },
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] }
+        }
       }
     }
   </script>
-  <style>
-    @layer utilities {
-      .noise-overlay {
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter name='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-        opacity: 0.02;
-        z-index: 9999;
-      }
-    }
-  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="css/app.css">
 </head>
-<body class="font-sans antialiased bg-background text-foreground min-h-screen">
-  
-  <!-- Noise overlay -->
-  <div class="noise-overlay" aria-hidden="true"></div>
-  
-  <div class="max-w-7xl mx-auto p-4 sm:p-6">
-    
-    <!-- Header -->
-    <header class="flex items-center justify-between mb-6 animate-fade-in">
-      <div class="flex items-center gap-4">
-        <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-          <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4 4-4m0 0l4 4-4 4m6-4a2 2 0 01-4 0 2 2 0 014 0Z"/>
-          </svg>
+<body class="bg-mesh text-slate-900 pb-20 lg:pb-0" x-data="dashboardApp()">
+  <div class="min-h-screen flex">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-slate-200 sticky top-0 h-screen p-4 justify-between">
+      <div class="space-y-6">
+        <a href="landing.html" class="flex items-center gap-2.5 px-2 pt-1 cursor-pointer">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-brand-500 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <div>
+            <span class="font-extrabold text-lg tracking-tight">Rekap<span class="text-brand-600">PO</span></span>
+            <p class="text-[11px] text-slate-500 leading-none">Dapur Bu Sari</p>
+          </div>
+        </a>
+
+        <nav class="space-y-1 text-sm font-medium">
+          <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-50 text-brand-700 font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            Dashboard &amp; Sesi PO
+          </a>
+          <a href="import.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Tempel Chat
+          </a>
+          <a href="review.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors justify-between">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Review Pesanan
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">3</span>
+          </a>
+          <a href="production.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            Rekap Produksi
+          </a>
+          <a href="billing.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            Tagihan
+          </a>
+        </nav>
+
+        <div class="pt-4 border-t border-slate-100 space-y-1 text-xs font-medium">
+          <a href="anatomy.html" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-900">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+            Anatomi UI &amp; Tokens
+          </a>
+          <a href="landing.html" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-900">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            Halaman Depan (Landing)
+          </a>
         </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+        <p class="font-bold text-amber-900">Mode Simulasi / Demo</p>
+        <p class="text-amber-700 mt-0.5">Seluruh nama &amp; pesanan bersifat fiktif.</p>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="glass-nav sticky top-0 z-30 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <a href="landing.html" class="lg:hidden w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold text-sm">R</a>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Dashboard Sesi PO</h1>
+            <p class="text-xs text-slate-500 hidden sm:block">Ringkasan penjualan &amp; sesi pre-order aktif</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <a href="import.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold cursor-pointer touch-target">
+            <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg>
+            <span class="hidden sm:inline">Tempel Chat</span>
+          </a>
+          <button @click="showModal = true" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cta-600 hover:bg-cta-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer touch-target">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Buat Sesi PO
+          </button>
+        </div>
+      </header>
+
+      <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        <!-- Bento KPI Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bento-card p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Total Pesanan</span>
+              <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              </span>
+            </div>
+            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3" x-text="totalOrders"></p>
+            <p class="text-xs text-emerald-600 font-semibold mt-1">+8 pesanan dari sesi kemarin</p>
+          </div>
+
+          <div class="bento-card p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Total Nilai PO</span>
+              <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+            </div>
+            <p class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-3" x-text="formatRupiah(totalRevenue)"></p>
+            <p class="text-xs text-slate-500 mt-1" x-text="'Terbayar ' + formatRupiah(totalPaid)"></p>
+          </div>
+
+          <div class="bento-card p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Persentase Lunas</span>
+              <span class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+            </div>
+            <p class="text-2xl sm:text-3xl font-extrabold text-brand-600 mt-3" x-text="lunasPercent + '%'"></p>
+            <div class="w-full h-2 rounded-full bg-slate-100 mt-2 overflow-hidden">
+              <div class="h-full bg-brand-600 rounded-full" :style="'width: ' + lunasPercent + '%'"></div>
+            </div>
+          </div>
+
+          <div class="bento-card p-5 border-amber-200 bg-amber-50/30">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-800">Antrean Staging Review</span>
+              <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              </span>
+            </div>
+            <p class="text-2xl sm:text-3xl font-extrabold text-amber-900 mt-3">3 Baris</p>
+            <a href="review.html" class="inline-block text-xs font-bold text-amber-800 hover:underline mt-1">Buka Halaman Review →</a>
+          </div>
+        </section>
+
+        <!-- Bento Main Split: PO Sessions + Top Products -->
+        <section class="grid lg:grid-cols-12 gap-6">
+          <!-- Left: Daftar Sesi PO -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Daftar Sesi PO</h2>
+              <span class="text-xs text-slate-500" x-text="sessions.length + ' sesi tercatat'"></span>
+            </div>
+
+            <div class="space-y-3">
+              <template x-for="session in sessions" :key="session.id">
+                <div class="bento-card p-5 space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <h3 class="font-bold text-slate-900 text-base" x-text="session.name"></h3>
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold"
+                              :class="session.is_demo_empty ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'"
+                              x-text="session.is_demo_empty ? 'Siap Demo Live' : 'Aktif'"></span>
+                      </div>
+                      <p class="text-xs text-slate-500 mt-1" x-text="'Tutup: ' + session.closes_on + ' · Kirim/Ambil: ' + session.delivery_on"></p>
+                    </div>
+                    <div class="text-left sm:text-right">
+                      <p class="text-base font-extrabold text-slate-900" x-text="formatRupiah(session.total_value)"></p>
+                      <p class="text-xs text-slate-500" x-text="session.orders_count + ' pesanan · ' + session.lunas_count + ' lunas'"></p>
+                    </div>
+                  </div>
+
+                  <!-- Quick Action Buttons per Session -->
+                  <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
+                    <a href="import.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition-colors touch-target">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                      Tempel Chat
+                    </a>
+                    <a href="review.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors touch-target">
+                      Review Staging
+                    </a>
+                    <a href="production.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors touch-target">
+                      Rekap Dapur
+                    </a>
+                    <a href="billing.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors touch-target">
+                      Tagihan
+                    </a>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- Right: Top 5 Products & Master Produk Summary -->
+          <div class="lg:col-span-4 space-y-4">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">5 Produk Terlaris</h2>
+            <div class="bento-card p-5 space-y-4">
+              <template x-for="(prod, idx) in topProducts" :key="prod.name">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs font-semibold">
+                    <span class="text-slate-800" x-text="(idx + 1) + '. ' + prod.name"></span>
+                    <span class="text-brand-700 font-bold" x-text="prod.qty + ' ' + prod.unit"></span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-brand-500 to-teal-400 rounded-full" :style="'width: ' + prod.percent + '%'"></div>
+                  </div>
+                </div>
+              </template>
+
+              <div class="pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+                <span>Master Produk Aktif: <strong>8 item</strong></span>
+                <span class="text-brand-600 font-semibold">18 Alias Tersimpan</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Buat Sesi PO -->
+  <div x-show="showModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div @click.away="showModal = false" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Buat Sesi PO Baru</h3>
+        <button @click="showModal = false" type="button" class="p-2 text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Tutup">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
         <div>
-          <h1 class="text-2xl font-bold text-foreground">RekapPO</h1>
-          <p class="text-sm text-muted">Selamat datang, Penjual</p>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sesi PO</label>
+          <input type="text" x-model="newSession.name" placeholder="Contoh: PO Kue Akhir Pekan #14" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Tutup</label>
+            <input type="date" x-model="newSession.closes_on" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kirim/Ambil</label>
+            <input type="date" x-model="newSession.delivery_on" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 focus:outline-none">
+          </div>
         </div>
       </div>
-      
-      <div class="flex items-center gap-3">
-        <button class="btn-secondary px-4 py-2 rounded-lg text-sm text-primary hover:opacity-90 transition-opacity" aria-label="Notifikasi">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 12a10 10 0 1120 0 10 10 0 01-20 0z"/>
-          </svg>
-        </button>
-        <button class="hidden sm:block btn-secondary px-4 py-2 rounded-lg text-sm text-primary hover:opacity-90 transition-opacity" aria-label="Setelan">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 01-4 4v6h4a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6a2 2 0 012-2h4v-6a4 4 0 01-4-4Z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 9l10 10"/>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="L12 12l4 4"/>
-          </svg>
-        </button>
-        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-full bg-muted">
-          <span class="text-xs text-muted-foreground">IDR</span>
-          <span class="font-medium" id="total-pemasukan">0</span>
-        </div>
-      </div>
-    </header>
-    
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 animate-fade-in" style="transition-delay: 100ms;">
-      <div class="card-flat p-5 rounded-lg h-full">
-        <p class="text-xs text-muted-foreground mb-2">Total Pesanan</p>
-        <p class="text-3xl font-bold" id="total-pesanan">0</p>
-      </div>
-      <div class="card-flat p-5 rounded-lg h-full">
-        <p class="text-xs text-muted-foreground mb-2">Total Nilai</p>
-        <p class="text-3xl font-bold" id="total-nilai">Rp 0</p>
-      </div>
-      <div class="card-flat p-5 rounded-lg h-full">
-        <p class="text-xs text-muted-foreground mb-2">Status Bayar</p>
-        <p class="text-3xl font-bold" id="total-lunas">0 lunas</p>
-      </div>
-      <div class="card-flat p-5 rounded-lg h-full">
-        <p class="text-xs text-muted-foreground mb-2">Sesi PO Aktif</p>
-        <p class="text-3xl font-bold" id="total-sesi">0</p>
+      <div class="flex gap-2 pt-2">
+        <button @click="showModal = false" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">Batal</button>
+        <button @click="addSession()" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">Simpan Sesi</button>
       </div>
     </div>
-    
-    <!-- Po Sessions List -->
-    <section class="bg-card rounded-lg p-6 sm:p-8 animate-fade-in" style="transition-delay: 200ms;">
-      <h2 class="text-xl font-semibold text-foreground mb-4">Sesi PO Terbaru</h2>
-      <div class="overflow-x-auto">
-        <table class="min-w-full table-responsive">
-          <thead>
-            <tr class="text-left border-b border-border text-muted-foreground">
-              <th class="py-4 font-medium text-sm">Nama PO</th>
-              <th class="py-4 font-medium text-sm">Tutup</th>
-              <th class="py-4 font-medium text-sm">Total</th>
-              <th class="py-4 font-medium text-sm">Status</th>
-              <th class="py-4 font-medium text-sm text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="po-list">
-            <!-- Data akan diisi oleh Alpine -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-    
-    <!-- Recent Activity -->
-    <section class="bg-card rounded-lg p-6 sm:p-8 mt-8 animate-fade-in" style="transition-delay: 300ms;">
-      <h2 class="text-xl font-semibold text-foreground mb-4">Aktivitas Terbaru</h2>
-      <div class="space-y-4">
-        <div class="flex items-start gap-4">
-          <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13a2 2 0 100 4h-2m-6 0a2 2 0 100 4h2m6.364-1.636l-.707-.707m4.949 2.829l-.707.707M5.836 5.836l.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0zm0 0a6 6 0 11-12 0 6 6 0 0112 0z"/>
-            </svg>
-          </div>
-          <div class="flex-1 pt-1">
-            <p class="text-sm text-foreground">2 baru keluar</p>
-            <p class="text-xs text-muted-foreground">2 menit lalu</p>
-          </div>
-        </div>
-        
-        <div class="flex items-start gap-4">
-          <div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
-          </div>
-          <div class="flex-1 pt-1">
-            <p class="text-sm text-foreground">Export CSV siap</p>
-            <p class="text-xs text-muted-foreground">1 menit lalu</p>
-          </div>
-        </div>
-      </div>
-    </section>
-    
   </div>
-  
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 glass-nav border-t border-slate-200 z-40 px-2 py-1.5 flex justify-around text-[11px] font-semibold">
+    <a href="index.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-brand-600 font-bold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3"/></svg>
+      Sesi PO
+    </a>
+    <a href="import.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg>
+      Tempel
+    </a>
+    <a href="review.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Review
+    </a>
+    <a href="production.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2"/></svg>
+      Dapur
+    </a>
+    <a href="billing.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10"/></svg>
+      Tagihan
+    </a>
+  </nav>
+
   <script>
-    // Initialize Alpine
-    document.addEventListener('alpine:init', () => {
-      Alpine.data('poStore', () => ({
-        poSessions: [
-          { id: 1, name: 'Sesi Musim Panen', closes_on: '2026-12-20', total: 45, total_nilai: 1250000, lunas: 38, is_active: true },
-          { id: 2, name: 'Sela Pre-Bulan Pajak', closes_on: '2026-12-15', total: 23, total_nilai: 680000, lunas: 15, is_active: true },
-          { id: 3, name: 'Sesi Ulang Tahun', closes_on: '2026-12-25', total: 67, total_nilai: 2100000, lunas: 52, is_active: true },
+    function dashboardApp() {
+      return {
+        showModal: false,
+        newSession: { name: '', closes_on: '2026-12-20', delivery_on: '2026-12-21' },
+        sessions: [
+          { id: 1, name: 'PO Kue Minggu Ke-2 Desember (Simulasi)', closes_on: '14 Des 2026', delivery_on: '15 Des 2026', orders_count: 12, lunas_count: 8, total_value: 1490000, paid_value: 1120000, is_demo_empty: false },
+          { id: 2, name: 'PO Natal & Akhir Tahun (Live Demo)', closes_on: '22 Des 2026', delivery_on: '24 Des 2026', orders_count: 0, lunas_count: 0, total_value: 0, paid_value: 0, is_demo_empty: true }
         ],
-        totalPemasukan: 4030000,
-        
-        init() {
-          this.updateTotals();
+        topProducts: [
+          { name: 'Brownies Coklat', qty: 18, unit: 'box', percent: 100 },
+          { name: 'Risol Mayo', qty: 14, unit: 'pack', percent: 78 },
+          { name: 'Lemper Ayam', qty: 12, unit: 'box', percent: 66 },
+          { name: 'Bolu Pandan', qty: 7, unit: 'loyang', percent: 38 },
+          { name: 'Kue Nastar', qty: 6, unit: 'toples', percent: 33 }
+        ],
+        get totalOrders() { return this.sessions.reduce((s, a) => s + a.orders_count, 0); },
+        get totalRevenue() { return this.sessions.reduce((s, a) => s + a.total_value, 0); },
+        get totalPaid() { return this.sessions.reduce((s, a) => s + a.paid_value, 0); },
+        get lunasPercent() {
+          const orders = this.totalOrders;
+          if (!orders) return 0;
+          const lunas = this.sessions.reduce((s, a) => s + a.lunas_count, 0);
+          return Math.round((lunas / orders) * 100);
         },
-        
-        updateTotals() {
-          const total = this.poSessions.reduce((sum, s) => sum + s.total, 0);
-          const nilai = this.poSessions.reduce((sum, s) => sum + s.total_nilai, 0);
-          const lunas = this.poSessions.reduce((sum, s) => sum + s.lunas, 0);
-          
-          document.getElementById('total-pesanan').textContent = total;
-          document.getElementById('total-nilai').textContent = 'Rp ' + nilai.toLocaleString('id-ID');
-          document.getElementById('total-lunas').textContent = lunas + ' lunas';
-          document.getElementById('total-sesi').textContent = this.poSessions.filter(s => s.is_active).length;
+        formatRupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); },
+        addSession() {
+          if (!this.newSession.name.trim()) return;
+          this.sessions.unshift({
+            id: Date.now(),
+            name: this.newSession.name,
+            closes_on: this.newSession.closes_on,
+            delivery_on: this.newSession.delivery_on,
+            orders_count: 0, lunas_count: 0, total_value: 0, paid_value: 0, is_demo_empty: true
+          });
+          this.newSession.name = '';
+          this.showModal = false;
         }
-      }));
-      
-      Alpine.store('poStore').init();
-    });
+      };
+    }
   </script>
 </body>
 </html>

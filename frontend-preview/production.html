@@ -1,240 +1,150 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RekapPO - Rekap Produksi</title>
+  <title>RekapPO — Rekap Produksi Dapur</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js" defer></script>
   <script>
     tailwind.config = {
       theme: {
-        colors: {
-          primary: '#0D9488',
-          secondary: '#D97706',
-          background: '#F0FDFA',
-          foreground: '#134E4A',
-          card: '#FFFFFF',
-          muted: '#E8F1F4',
-          border: '#5EEAD4',
-          destructive: '#DC2626',
-        },
-        fontFamily: {
-          sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
-        },
+        extend: {
+          colors: {
+            brand: { 50: '#F0FDFA', 100: '#CCFBF1', 200: '#99F6E4', 500: '#14B8A6', 600: '#0D9488', 700: '#0F766E', 900: '#134E4A' },
+            cta: { 500: '#F97316', 600: '#EA580C', 700: '#C2410C' }
+          },
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] }
+        }
       }
     }
   </script>
-  <style>
-    @media print {
-      .no-print { display: none !important; }
-      .print-break { page-break-inside: avoid; }
-      body { background: white !important; }
-    }
-  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="css/app.css">
 </head>
-<body class="font-sans antialiased bg-background text-foreground min-h-screen">
+<body class="bg-mesh text-slate-900 pb-20 lg:pb-8" x-data="productionApp()">
+  <div class="min-h-screen flex">
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-slate-200 sticky top-0 h-screen p-4 justify-between no-print">
+      <div class="space-y-6">
+        <a href="landing.html" class="flex items-center gap-2.5 px-2 pt-1">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-brand-500 text-white flex items-center justify-center font-bold">R</div>
+          <div><span class="font-extrabold text-lg">Rekap<span class="text-brand-600">PO</span></span><p class="text-[11px] text-slate-500">Dapur Bu Sari</p></div>
+        </a>
+        <nav class="space-y-1 text-sm font-medium">
+          <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50">Dashboard &amp; Sesi PO</a>
+          <a href="import.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50">Tempel Chat</a>
+          <a href="review.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50">Review Pesanan</a>
+          <a href="production.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-50 text-brand-700 font-bold">Rekap Produksi</a>
+          <a href="billing.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50">Tagihan</a>
+        </nav>
+      </div>
+    </aside>
 
-  <div class="max-w-4xl mx-auto p-4 sm:p-6">
-    
-    <!-- Header -->
-    <header class="flex items-center justify-between mb-6 animate-fade-in">
-      <div class="flex items-center gap-4">
-        <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-          <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4 4-4m0 0l4 4-4 4m6-4a2 2 0 01-4 0 2 2 0 014 0Z"/>
-          </svg>
-        </div>
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="glass-nav sticky top-0 z-30 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between no-print">
         <div>
-          <h1 class="text-2xl font-bold text-foreground">RekapPO</h1>
-          <p class="text-sm text-muted">Rekap Produksi - Sesi Musim Panen</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Rekap Produksi Dapur</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">PO Kue Minggu Ke-2 Desember · Ramah cetak &amp; ceklis produksi</p>
         </div>
-      </div>
-      
-      <div class="flex items-center gap-3 no-print">
-        <button 
-          id="print-btn"
-          class="px-4 py-2 rounded-lg bg-card text-primary font-medium text-sm hover:bg-muted transition-colors border border-border touch-target"
-          aria-label="Cetak"
-        >
-          <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-          </svg>
-          Cetak
-        </button>
-        <button 
-          id="export-btn"
-          class="px-4 py-2 rounded-lg bg-primary text-white font-medium text-sm hover:bg-emerald-700 transition-colors touch-target no-print"
-          aria-label="Ekspor CSV"
-        >
-          <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-          </svg>
-          Ekspor CSV
-        </button>
-      </div>
-    </header>
-    
-    <!-- Session Info -->
-    <section class="bg-card rounded-lg p-4 sm:p-6 mb-6 animate-fade-in" style="transition-delay: 100ms;">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div>
-          <p class="text-xs text-muted-foreground mb-1">Nama Sesi</p>
-          <p class="text-lg font-bold text-foreground">Sesi Musim Panen</p>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer touch-target">
+            Cetak Dapur
+          </button>
+          <button @click="exportCsv()" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer touch-target">
+            Ekspor CSV
+          </button>
         </div>
-        <div>
-          <p class="text-xs text-muted-foreground mb-1">Tanggal Tutup</p>
-          <p class="text-lg font-bold text-foreground">20 Des 2026</p>
+      </header>
+
+      <main class="max-w-5xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        <!-- Print Header -->
+        <div class="bento-card p-5 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div><p class="text-xs text-slate-500">Sesi PO</p><p class="font-bold text-sm mt-0.5">PO Minggu Ke-2 Des</p></div>
+          <div><p class="text-xs text-slate-500">Tanggal Kirim</p><p class="font-bold text-sm mt-0.5">15 Des 2026</p></div>
+          <div><p class="text-xs text-slate-500">Total Jenis Produk</p><p class="font-bold text-sm mt-0.5" x-text="items.length + ' produk'"></p></div>
+          <div><p class="text-xs text-slate-500">Total Qty Diproduksi</p><p class="font-extrabold text-base text-brand-700 mt-0.5" x-text="totalQty + ' unit'"></p></div>
         </div>
-        <div>
-          <p class="text-xs text-muted-foreground mb-1">Total Pesanan</p>
-          <p class="text-lg font-bold text-foreground">12</p>
-        </div>
-        <div>
-          <p class="text-xs text-muted-foreground mb-1">Total Item</p>
-          <p class="text-lg font-bold text-foreground">28</p>
-        </div>
-      </div>
-    </section>
-    
-    <!-- Production Table -->
-    <section class="bg-card rounded-lg p-6 animate-fade-in" style="transition-delay: 200ms;">
-      <h2 class="text-xl font-semibold text-foreground mb-4">Total Produksi per Produk</h2>
-      
-      <div class="overflow-x-auto">
-        <table class="min-w-full print-break">
-          <thead>
-            <tr class="text-left border-b border-border text-muted-foreground">
-              <th class="py-4 font-medium text-sm">Produk</th>
-              <th class="py-4 font-medium text-sm text-right">Total Qty</th>
-              <th class="py-4 font-medium text-sm text-right">Harga Satuan</th>
-              <th class="py-4 font-medium text-sm text-right">Subtotal</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-border">
-            <tr class="hover:bg-muted/50 transition-colors">
-              <td class="py-4 font-medium text-sm text-foreground">Brownies Coklat</td>
-              <td class="py-4 text-right font-medium text-sm">14</td>
-              <td class="py-4 text-right text-sm">Rp 25.000</td>
-              <td class="py-4 text-right font-bold text-primary">Rp 350.000</td>
-            </tr>
-            <tr class="hover:bg-muted/50 transition-colors">
-              <td class="py-4 font-medium text-sm text-foreground">Lemper</td>
-              <td class="py-4 text-right font-medium text-sm">8</td>
-              <td class="py-4 text-right text-sm">Rp 15.000</td>
-              <td class="py-4 text-right font-bold text-primary">Rp 120.000</td>
-            </tr>
-            <tr class="hover:bg-muted/50 transition-colors">
-              <td class="py-4 font-medium text-sm text-foreground">Resol Mayo</td>
-              <td class="py-4 text-right font-medium text-sm">6</td>
-              <td class="py-4 text-right text-sm">Rp 12.000</td>
-              <td class="py-4 text-right font-bold text-primary">Rp 72.000</td>
-            </tr>
-            <tr class="hover:bg-muted/50 transition-colors">
-              <td class="py-4 font-medium text-sm text-foreground">Kue Nastar</td>
-              <td class="py-4 text-right font-medium text-sm">12</td>
-              <td class="py-4 text-right text-sm">Rp 20.000</td>
-              <td class="py-4 text-right font-bold text-primary">Rp 240.000</td>
-            </tr>
-            <tr class="hover:bg-muted/50 transition-colors">
-              <td class="py-4 font-medium text-sm text-foreground">Bolu Pandan</td>
-              <td class="py-4 text-right font-medium text-sm">4</td>
-              <td class="py-4 text-right text-sm">Rp 30.000</td>
-              <td class="py-4 text-right font-bold text-primary">Rp 120.000</td>
-            </tr>
-            <tr class="hover:bg-muted/50 transition-colors">
-              <td class="py-4 font-medium text-sm text-foreground">Bolu Keju</td>
-              <td class="py-4 text-right font-medium text-sm">3</td>
-              <td class="py-4 text-right text-sm">Rp 30.000</td>
-              <td class="py-4 text-right font-bold text-primary">Rp 90.000</td>
-            </tr>
-          </tbody>
-          <tfoot class="border-t-2 border-border">
-            <tr class="bg-muted/50">
-              <td class="py-4 font-bold text-sm text-foreground">TOTAL</td>
-              <td class="py-4 text-right font-bold text-sm">47</td>
-              <td class="py-4 text-right text-sm">—</td>
-              <td class="py-4 text-right font-bold text-primary text-lg">Rp 992.000</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </section>
-    
-    <!-- Detail per Customer (Expandable) -->
-    <section class="bg-card rounded-lg p-6 mt-6 animate-fade-in" style="transition-delay: 300ms;">
-      <h2 class="text-xl font-semibold text-foreground mb-4">Detail per Pelanggan</h2>
-      
-      <div class="space-y-3" id="customer-details">
-        <!-- Data rendered via Alpine -->
-      </div>
-    </section>
-    
-    <!-- Print Note -->
-    <div class="mt-6 p-4 bg-muted/50 rounded-lg text-center text-sm text-muted-foreground no-print">
-      Gunakan tombol <strong>Cetak</strong> (Ctrl+P) untuk menyimpan ke PDF atau mencetak fisik.
-    </div>
-    
-  </div>
-  
-  <script>
-    document.addEventListener('alpine:init', () => {
-      Alpine.data('productionStore', () => ({
-        products: [
-          { name: 'Brownies Coklat', qty: 14, price: 25000 },
-          { name: 'Lemper', qty: 8, price: 15000 },
-          { name: 'Resol Mayo', qty: 6, price: 12000 },
-          { name: 'Kue Nastar', qty: 12, price: 20000 },
-          { name: 'Bolu Pandan', qty: 4, price: 30000 },
-          { name: 'Bolu Keju', qty: 3, price: 30000 },
-        ],
-        
-        customers: [
-          { name: 'Rina Sari', items: ['Brownies Coklat x2', 'Lemper x1'] },
-          { name: 'Budi Setiawan', items: ['Kue Nastar x3', 'Oles Coklat x1'] },
-          { name: 'Siti Wulandari', items: ['Bolu Pandan x2', 'Bolu Keju x1'] },
-          { name: 'Andi Pratama', items: ['Brownies Coklat x2', 'Resol Mayo x2'] },
-          { name: 'Dewi Sartika', items: ['Lemper x2', 'Brownies Coklat x1'] },
-          { name: 'Eko Prasetyo', items: ['Kue Nastar x2', 'Bolu Pandan x1'] },
-          { name: 'Fitri Handayani', items: ['Bolu Keju x2', 'Resol Mayo x2'] },
-          { name: 'Gunawan', items: ['Brownies Coklat x2', 'Kue Nastar x2', 'Lemper x1'] },
-          { name: 'Hana', items: ['Bolu Pandan x1', 'Bolu Keju x1'] },
-          { name: 'Ilham', items: ['Resol Mayo x2', 'Brownies Coklat x1'] },
-          { name: 'Joko', items: ['Lemper x2', 'Kue Nastar x1'] },
-          { name: 'Kartika', items: ['Brownies Coklat x1', 'Oles Coklat x2'] },
-        ],
-        
-        init() {
-          this.renderCustomers();
-        },
-        
-        renderCustomers() {
-          const container = document.getElementById('customer-details');
-          container.innerHTML = this.customers.map(c => `
-            <details class="group border border-border rounded-lg p-4 hover:border-primary/50 transition-colors">
-              <summary class="flex items-center justify-between cursor-pointer font-medium text-foreground">
-                <span>${c.name}</span>
-                <svg class="w-5 h-5 text-muted group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                </svg>
-              </summary>
-              <div class="mt-3 pt-3 border-t border-border">
-                <ul class="space-y-1">
-                  ${c.items.map(item => `
-                    <li class="flex justify-between text-sm">
-                      <span class="text-muted">${item}</span>
-                    </li>
-                  `).join('')}
-                </ul>
+
+        <!-- Production Summary Table -->
+        <section class="bento-card overflow-hidden print-break-inside-avoid">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-slate-900">Daftar Wajib Produksi</h2>
+            <span class="text-xs text-slate-500" x-text="doneCount + '/' + items.length + ' selesai dimasak'"></span>
+          </div>
+          <div class="divide-y divide-slate-100">
+            <template x-for="item in items" :key="item.name">
+              <div class="p-4 sm:px-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors">
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input type="checkbox" x-model="item.done" class="w-5 h-5 accent-brand-600 rounded no-print">
+                  <div>
+                    <p class="font-bold text-sm" :class="item.done ? 'line-through text-slate-400' : 'text-slate-900'" x-text="item.name"></p>
+                    <p class="text-xs text-slate-500" x-text="item.customers.length + ' pemesan'"></p>
+                  </div>
+                </label>
+                <div class="text-right">
+                  <span class="inline-flex items-center px-3 py-1 rounded-lg bg-brand-50 text-brand-800 font-extrabold text-sm" x-text="item.qty + ' ' + item.unit"></span>
+                </div>
               </div>
+            </template>
+          </div>
+        </section>
+
+        <!-- Rincian per Pelanggan -->
+        <section class="bento-card p-5 space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900">Rincian Pemesan per Produk</h2>
+          <template x-for="item in items" :key="'det-' + item.name">
+            <details class="rounded-xl border border-slate-200 p-3.5 group">
+              <summary class="flex items-center justify-between font-bold text-sm cursor-pointer">
+                <span x-text="item.name + ' (' + item.qty + ' ' + item.unit + ')'"></span>
+                <span class="text-xs text-brand-600">Lihat Pemesan</span>
+              </summary>
+              <ul class="mt-3 pt-2 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                <template x-for="c in item.customers" :key="c.name">
+                  <li class="flex justify-between">
+                    <span x-text="c.name + (c.note ? ' — ' + c.note : '')"></span>
+                    <strong class="text-slate-900" x-text="c.qty + ' ' + item.unit"></strong>
+                  </li>
+                </template>
+              </ul>
             </details>
-          `).join('');
+          </template>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 glass-nav border-t border-slate-200 z-40 px-2 py-1.5 flex justify-around text-[11px] font-semibold no-print">
+    <a href="index.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">Sesi PO</a>
+    <a href="import.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">Tempel</a>
+    <a href="review.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">Review</a>
+    <a href="production.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-brand-600 font-bold">Dapur</a>
+    <a href="billing.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">Tagihan</a>
+  </nav>
+
+  <script>
+    function productionApp() {
+      return {
+        items: [
+          { name: 'Brownies Coklat', unit: 'box', qty: 18, done: true, customers: [{ name: 'Rina Sari', qty: 2, note: 'Alamat gg mawar' }, { name: 'Andi', qty: 4, note: '' }, { name: 'Lainnya (6 orang)', qty: 12, note: '' }] },
+          { name: 'Risol Mayo', unit: 'pack', qty: 14, done: false, customers: [{ name: 'Budi', qty: 3, note: 'Tanpa saos pedas' }, { name: 'Fitri', qty: 4, note: '' }, { name: 'Lainnya (4 orang)', qty: 7, note: '' }] },
+          { name: 'Lemper Ayam', unit: 'box', qty: 12, done: false, customers: [{ name: 'Rina Sari', qty: 1, note: '' }, { name: 'Dewi', qty: 3, note: '' }, { name: 'Lainnya (4 orang)', qty: 8, note: '' }] },
+          { name: 'Bolu Pandan', unit: 'loyang', qty: 7, done: false, customers: [{ name: 'Siti', qty: 2, note: '' }, { name: 'Hana', qty: 5, note: '' }] }
+        ],
+        get totalQty() { return this.items.reduce((s, i) => s + i.qty, 0); },
+        get doneCount() { return this.items.filter(i => i.done).length; },
+        exportCsv() {
+          const rows = [['Produk', 'Jumlah', 'Satuan'], ...this.items.map(i => [i.name, i.qty, i.unit])];
+          const csv = rows.map(r => r.join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'rekap-produksi.csv';
+          a.click();
         }
-      }));
-    });
+      };
+    }
   </script>
 </body>
 </html>

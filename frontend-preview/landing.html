@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RekapPO — Tempel Chat WhatsApp, Jadi Rekap Produksi &amp; Tagihan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#F0FDFA', 100: '#CCFBF1', 200: '#99F6E4', 500: '#14B8A6', 600: '#0D9488', 700: '#0F766E', 900: '#134E4A' },
+            cta: { 500: '#F97316', 600: '#EA580C', 700: '#C2410C' }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="bg-mesh text-slate-900 antialiased" x-data="landingApp()">
+
+  <!-- Sticky Glass Navbar -->
+  <header class="glass-nav sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="landing.html" class="flex items-center gap-2.5 cursor-pointer">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-brand-500 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900">Rekap<span class="text-brand-600">PO</span></span>
+          <span class="hidden sm:inline-block ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">MVP v1.0</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <a href="#masalah" class="hover:text-brand-600 transition-colors">Masalah</a>
+        <a href="#fitur" class="hover:text-brand-600 transition-colors">Fitur</a>
+        <a href="#anatomi" class="hover:text-brand-600 transition-colors">Anatomi UI</a>
+        <a href="#stack" class="hover:text-brand-600 transition-colors">Arsitektur</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a href="anatomy.html" class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+          Design System
+        </a>
+        <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer touch-target">
+          Buka Demo App
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section + Live Interactive Parser Widget -->
+  <section class="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-xs text-xs font-semibold text-slate-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Untuk Penjual Kue, Katering &amp; Jastip WhatsApp
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+            Tempel Chat WhatsApp, <br class="hidden sm:inline">
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-teal-500">Rekap Produksi &amp; Tagihan</span> dalam Hitungan Detik.
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+            Pelanggan tetap pesan lewat chat WhatsApp seperti biasa. Tidak perlu pindah ke form rumit atau pakai bot berisiko blokir. Cukup salin chat, tempel ke RekapPO, koreksi baris yang ditandai, dan dapatkan rekap dapur serta tagihan siap kirim.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <a href="import.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-cta-600 hover:bg-cta-700 text-white font-bold text-sm shadow-md shadow-cta-600/20 transition-all cursor-pointer touch-target">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+              Coba Tempel Chat Sekarang
+            </a>
+            <a href="index.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-semibold text-sm transition-colors cursor-pointer touch-target">
+              Lihat Dashboard Penjual
+            </a>
+          </div>
+
+          <!-- Quick Proof Metrics -->
+          <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 max-w-lg">
+            <div>
+              <p class="text-xl sm:text-2xl font-extrabold text-slate-900">3 Langkah</p>
+              <p class="text-xs text-slate-500">Tempel → Review → Rekap</p>
+            </div>
+            <div>
+              <p class="text-xl sm:text-2xl font-extrabold text-brand-600">0 Tebakan</p>
+              <p class="text-xs text-slate-500">Ragu selalu ditandai</p>
+            </div>
+            <div>
+              <p class="text-xl sm:text-2xl font-extrabold text-slate-900">100% Lokal</p>
+              <p class="text-xs text-slate-500">Tanpa API WhatsApp berisiko</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Live Demo Widget -->
+        <div class="lg:col-span-6">
+          <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                <span class="ml-2 text-xs font-semibold text-slate-600">Simulasi Parser Langsung</span>
+              </div>
+              <button @click="loadSampleChat()" type="button" class="text-xs font-semibold text-brand-600 hover:text-brand-700 cursor-pointer">
+                Reset Contoh Chat
+              </button>
+            </div>
+
+            <div>
+              <label for="hero-chat" class="block text-xs font-semibold text-slate-600 mb-1.5">1. Tempel Teks Chat WhatsApp (Edit sesukamu)</label>
+              <textarea id="hero-chat" x-model="sampleChat" rows="4" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 font-mono text-xs text-slate-800 focus:bg-white focus:border-brand-600 focus:outline-none transition-colors"></textarea>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-600">2. Hasil Ekstraksi Otomatis</span>
+                <span class="text-[11px] text-slate-500" x-text="parsedPreview.length + ' item terdeteksi'"></span>
+              </div>
+
+              <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                <template x-for="(item, idx) in parsedPreview" :key="idx">
+                  <div class="flex items-center justify-between gap-3 p-3 rounded-xl border bg-white"
+                       :class="item.needsReview ? 'border-amber-200 bg-amber-50/30' : 'border-slate-200'">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-900 truncate" x-text="item.product"></span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold"
+                              :class="item.badgeClass">
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path x-show="item.confidence === 'tinggi'" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            <path x-show="item.confidence !== 'tinggi'" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                          </svg>
+                          <span x-text="item.label"></span>
+                        </span>
+                      </div>
+                      <p class="text-[11px] font-mono text-slate-500 truncate mt-0.5" x-text="'Asli: ' + item.raw"></p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-800" x-text="item.qty ? 'x' + item.qty : 'Qty ?'"></span>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+              <span class="text-slate-500">Baris bertanda <strong class="text-amber-700">Perlu Cek</strong> tidak pernah ditebak diam-diam.</span>
+              <a href="review.html" class="font-bold text-brand-600 hover:underline shrink-0 ml-2">Buka Review Penuh →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem vs Solution Section -->
+  <section id="masalah" class="py-16 bg-white border-y border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Kenapa RekapPO Dibuat</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Penjual PO Tidak Mau Pindah Kanal, Pembeli Apalagi</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-3">Memaksa pelanggan mengisi form web menurunkan konversi. Memakai bot WhatsApp tidak resmi berisiko nomor diblokir. RekapPO menyelesaikan masalah di sisi penjual.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Old Way -->
+        <div class="rounded-2xl border border-rose-200 bg-rose-50/40 p-6 sm:p-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold">
+            Cara Lama: Salin Manual ke Excel / Catatan
+          </div>
+          <ul class="space-y-3 text-sm text-slate-700">
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              <span>Salah baca jumlah atau lupa memasukkan catatan "tanpa sambal" di chat panjang.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              <span>Ejaan beda ("brownis", "browniez", "brwnis") bikin hitungan total produksi dapur meleset.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              <span>Mengetik rincian tagihan WhatsApp satu per satu untuk puluhan pelanggan memakan waktu berjam-jam.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- RekapPO Way -->
+        <div class="rounded-2xl border border-brand-200 bg-brand-50/50 p-6 sm:p-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-brand-100 text-brand-800 text-xs font-bold">
+            Cara RekapPO: Tempel Chat → Koreksi → Beres
+          </div>
+          <ul class="space-y-3 text-sm text-slate-700">
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Parser deterministik memisahkan item, catatan alamat, dan petunjuk transfer secara otomatis.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Koreksi sekali lalu klik <strong>Simpan sebagai Alias</strong> — pesanan berikutnya langsung dikenali tinggi.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Rekap produksi dapur ramah cetak + teks tagihan per pelanggan siap salin dalam 1 klik.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bento Grid Features -->
+  <section id="fitur" class="py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-10">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Fitur Inti MVP</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Bento Grid Fitur yang Dirancang untuk Kerja Cepat di HP</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-6 gap-5">
+        <!-- Large Card 1 -->
+        <div class="md:col-span-4 bento-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Parser 2-Mode Deterministik (Android, iOS &amp; Teks Bebas)</h3>
+            <p class="text-sm text-slate-600 mt-2">Mendukung format ekspor WhatsApp Android &amp; iOS maupun copy-paste chat bebas. Pesan sistem, media kosong, dan balasan penjual otomatis disaring.</p>
+          </div>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 text-xs font-mono text-slate-700">TextNormalizer</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 text-xs font-mono text-slate-700">OrderParser</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 text-xs font-mono text-slate-700">ProductMatcher</span>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="md:col-span-2 bento-card p-6 bg-gradient-to-br from-brand-600 to-teal-700 text-white border-0">
+          <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold">Anti-Duplikat SHA-256</h3>
+          <p class="text-sm text-teal-50 mt-2">Menempel ulang chat yang sama tidak akan menggandakan pesanan. Hash pesan dicek di staging &amp; database transaksi.</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="md:col-span-2 bento-card p-6">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Simpan Sebagai Alias</h3>
+          <p class="text-sm text-slate-600 mt-2">Sistem makin pintar dipakai. Typo pelanggan yang dikoreksi bisa langsung disimpan menjadi alias resmi produk.</p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="md:col-span-2 bento-card p-6">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Rekap Produksi Dapur</h3>
+          <p class="text-sm text-slate-600 mt-2">Total tiap produk terhitung otomatis, lengkap dengan rincian per pelanggan dan layout cetak <code class="text-xs">@media print</code>.</p>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="md:col-span-2 bento-card p-6">
+          <div class="w-11 h-11 rounded-xl bg-cta-50 text-cta-600 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Tagihan Integer Rupiah</h3>
+          <p class="text-sm text-slate-600 mt-2">Status 3 tingkat (Belum, DP, Lunas), snapshot harga aman jika katalog berubah, plus teks tagihan siap salin.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive UI Anatomy Explorer -->
+  <section id="anatomi" class="py-16 bg-white border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Anatomi Antarmuka</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Bedah Struktur Kartu Review Pesanan</h2>
+          <p class="text-sm text-slate-600 mt-1">Klik bagian mana saja untuk melihat fungsi komponen, aturan aksesibilitas, dan kontrak datanya.</p>
+        </div>
+        <a href="anatomy.html" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:text-brand-700">
+          Buka Halaman Anatomi Lengkap →
+        </a>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <!-- Interactive Annotated Card -->
+        <div class="lg:col-span-7 bento-card p-5 sm:p-6 space-y-4">
+          <!-- Part 1: Card Header -->
+          <div @click="selectedPart = 'header'"
+               class="p-3.5 rounded-xl border-2 transition-all cursor-pointer"
+               :class="selectedPart === 'header' ? 'border-brand-600 bg-brand-50/40' : 'border-dashed border-slate-200 hover:border-brand-300'">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                <div>
+                  <p class="font-bold text-slate-900 text-sm">Rina Sari</p>
+                  <p class="text-xs text-slate-500">customer_key: <code class="font-mono">rina</code> · Terdeteksi 2 pesanan sama</p>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">
+                Perlu Dicek
+              </span>
+            </div>
+          </div>
+
+          <!-- Part 2: Raw Chat Context -->
+          <div @click="selectedPart = 'raw'"
+               class="p-3.5 rounded-xl border-2 transition-all cursor-pointer"
+               :class="selectedPart === 'raw' ? 'border-brand-600 bg-brand-50/40' : 'border-dashed border-slate-200 hover:border-brand-300'">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+              <span class="text-xs font-bold text-slate-700">Teks Asli WhatsApp (Side-by-Side)</span>
+            </div>
+            <div class="bg-slate-900 text-slate-100 rounded-lg p-3 font-mono text-xs leading-relaxed">
+              06/12/26 09:15 - Rina: 2x brownis coklat, 1 box lemper<br>
+              Alamat: gg mawar no 4 · sudah tf ya kak
+            </div>
+          </div>
+
+          <!-- Part 3: Parsed Item & Confidence -->
+          <div @click="selectedPart = 'item'"
+               class="p-3.5 rounded-xl border-2 transition-all cursor-pointer"
+               :class="selectedPart === 'item' ? 'border-brand-600 bg-brand-50/40' : 'border-dashed border-slate-200 hover:border-brand-300'">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                <span class="text-xs font-bold text-slate-700">Baris Item + Badge Keyakinan (Teks + Ikon)</span>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                Sedang (0.88)
+              </span>
+            </div>
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-7 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800">Brownies Coklat</div>
+              <div class="col-span-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-bold text-center">2</div>
+              <div class="col-span-3 text-right text-xs font-bold text-brand-700">Rp 50.000</div>
+            </div>
+          </div>
+
+          <!-- Part 4: Alias & Approval Footer -->
+          <div @click="selectedPart = 'footer'"
+               class="p-3.5 rounded-xl border-2 transition-all cursor-pointer"
+               :class="selectedPart === 'footer' ? 'border-brand-600 bg-brand-50/40' : 'border-dashed border-slate-200 hover:border-brand-300'">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+                <span class="text-xs font-semibold text-slate-700">Simpan Alias: <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">brownis coklat</code></span>
+              </div>
+              <span class="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-bold">Setujui Pesanan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Anatomy Explanation Panel -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex gap-2 flex-wrap">
+            <button @click="selectedPart = 'header'" :class="selectedPart === 'header' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors">1. Header</button>
+            <button @click="selectedPart = 'raw'" :class="selectedPart === 'raw' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors">2. Raw Chat</button>
+            <button @click="selectedPart = 'item'" :class="selectedPart === 'item' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors">3. Item &amp; Skor</button>
+            <button @click="selectedPart = 'footer'" :class="selectedPart === 'footer' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors">4. Alias &amp; Aksi</button>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200/80 space-y-3">
+            <h3 class="text-lg font-extrabold text-slate-900" x-text="anatomyDetails[selectedPart].title"></h3>
+            <p class="text-sm text-slate-600 leading-relaxed" x-text="anatomyDetails[selectedPart].desc"></p>
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Spesifikasi PRD &amp; Kontrak</p>
+              <p class="text-xs font-mono text-slate-800" x-text="anatomyDetails[selectedPart].spec"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tech Stack & Simple Deployment Recommendation -->
+  <section id="stack" class="py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Tech Stack Sederhana &amp; Stabil</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Ringan untuk Tim 3 Orang, Siap Deploy ke Render</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bento-card p-5">
+          <p class="text-xs font-bold text-brand-600 uppercase">Backend &amp; Kontrak</p>
+          <h3 class="font-extrabold text-slate-900 mt-1">Laravel 11 + PHP 8.2+</h3>
+          <p class="text-xs text-slate-600 mt-2">Parser PHP murni terpisah dari DB (`App\Domain\Parser`), Policy isolasi `user_id`, dan PHPUnit terintegrasi.</p>
+        </div>
+        <div class="bento-card p-5">
+          <p class="text-xs font-bold text-brand-600 uppercase">Frontend Modern</p>
+          <h3 class="font-extrabold text-slate-900 mt-1">Blade + Tailwind + Alpine.js</h3>
+          <p class="text-xs text-slate-600 mt-2">Zero SPA boilerplate, interaktivitas review cepat di HP, komponen UI reusable (`&lt;x-badge&gt;`), ukuran bundle sangat kecil.</p>
+        </div>
+        <div class="bento-card p-5">
+          <p class="text-xs font-bold text-brand-600 uppercase">Database</p>
+          <h3 class="font-extrabold text-slate-900 mt-1">PostgreSQL / MySQL</h3>
+          <p class="text-xs text-slate-600 mt-2">Skema 9 tabel terstandarisasi, unique index anti-duplikat `(po_session_id, message_hash)`, mudah jalan di Neon/Render.</p>
+        </div>
+        <div class="bento-card p-5">
+          <p class="text-xs font-bold text-brand-600 uppercase">Hosting Lomba</p>
+          <h3 class="font-extrabold text-slate-900 mt-1">Render Web + Neon DB</h3>
+          <p class="text-xs text-slate-600 mt-2">HTTPS otomatis dan stabil (menggantikan Railway trial &amp; menghindari limitasi serverless Vercel untuk Laravel).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA -->
+  <section class="py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto rounded-3xl bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 p-8 sm:p-12 text-center text-white shadow-xl">
+      <h2 class="text-2xl sm:text-3xl font-extrabold">Siap Lihat Seluruh Alur Kerja RekapPO?</h2>
+      <p class="text-sm sm:text-base text-teal-100/90 mt-3 max-w-xl mx-auto">Jelajahi prototype interaktif lengkap mulai dari Dashboard, Tempel Chat, Review Pesanan, Rekap Dapur, hingga Tagihan Pelanggan.</p>
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-7">
+        <a href="index.html" class="px-6 py-3.5 rounded-xl bg-cta-600 hover:bg-cta-500 text-white font-bold text-sm transition-colors cursor-pointer touch-target">Masuk ke Dashboard Demo</a>
+        <a href="anatomy.html" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-sm transition-colors cursor-pointer touch-target">Lihat Anatomi Komponen</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-8 text-center text-xs text-slate-500 border-t border-slate-200/70">
+    RekapPO · IT Competition 2026 (HIMATIF Polindra) · Seluruh data demo bersifat fiktif / simulasi.
+  </footer>
+
+  <script>
+    function landingApp() {
+      return {
+        selectedPart: 'header',
+        sampleChat: `06/12/26 09:15 - Rina: kak pesan 2x brownis coklat, 1 box lemper\n06/12/26 09:16 - Rina: Alamat: gg mawar no 4, sudah tf ya kak\n06/12/26 09:20 - Budi: risol mayo x3\n06/12/26 09:22 - Dewi: brownies`,
+        anatomyDetails: {
+          header: {
+            title: '1. Header Pelanggan & Deduplikasi',
+            desc: 'Menampilkan nama pelanggan hasil ekstraksi ("Atas nama" atau pengirim chat), kunci normalisasi customer_key untuk tawaran penggabungan order, serta indikator status review.',
+            spec: 'FR-44 · customer_key = normalize(name) · flags: needs_review | duplicate | name_missing'
+          },
+          raw: {
+            title: '2. Teks Asli WhatsApp (Side-by-Side)',
+            desc: 'Menampilkan chat mentah tepat di sebelah hasil parsing agar penjual dapat memverifikasi catatan alamat, petunjuk transfer, atau typo secara instan tanpa bolak-balik ke HP.',
+            spec: 'FR-42 · raw_text hanya disimpan di import_batches saat staged, lalu dikosongkan saat approve/discard.'
+          },
+          item: {
+            title: '3. Baris Item, Skor Kemiripan & Badge',
+            desc: 'Setiap badge status WAJIB memakai kombinasi warna, teks, dan ikon SVG agar ramah buta warna. Item dengan skor sedang/rendah tidak pernah diapprove diam-diam.',
+            spec: 'FR-40 & 6.3 · confidence: tinggi | sedang (≥0.85) | rendah (≥0.65) | tidak_dikenali'
+          },
+          footer: {
+            title: '4. Simpan Alias & Persetujuan Atomik',
+            desc: 'Menyimpan frasa name_text ("brownis coklat") sebagai alias resmi produk lewat ProductAliasService. Menekan Setujui menjalankan transaksi DB atomik dan mengunci snapshot harga.',
+            spec: 'FR-43 & 7.7 · OrderApprovalService::approve() · unit_price_snapshot = integer rupiah'
+          }
+        },
+        loadSampleChat() {
+          this.sampleChat = `06/12/26 09:15 - Rina: kak pesan 2x brownis coklat, 1 box lemper\n06/12/26 09:16 - Rina: Alamat: gg mawar no 4, sudah tf ya kak\n06/12/26 09:20 - Budi: risol mayo x3\n06/12/26 09:22 - Dewi: brownies`;
+        },
+        get parsedPreview() {
+          const lines = this.sampleChat.split('\n').map(l => l.trim()).filter(Boolean);
+          const items = [];
+          for (const line of lines) {
+            const body = line.replace(/^(\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}[.:]\d{2}\s*-\s*[^:]+:\s*)/i, '');
+            if (/alamat|kirim|antar|sudah tf|transfer/i.test(body)) continue;
+            const segs = body.split(/[,;&+]/).map(s => s.trim()).filter(Boolean);
+            for (const seg of segs) {
+              const cleaned = seg.replace(/^(kak|min|mau|pesan|order|po|ya)\s+/gi, '').trim();
+              const front = cleaned.match(/^(\d{1,3})\s*(?:x|box|pcs|pack)?\s+(.+)$/i);
+              const back = cleaned.match(/^(.+?)\s*(?:x|=|:)?\s*(\d{1,3})\s*(?:x|box|pcs)?$/i);
+              let qty = null, name = cleaned;
+              if (front) { qty = parseInt(front[1]); name = front[2]; }
+              else if (back) { name = back[1]; qty = parseInt(back[2]); }
+              const lower = name.toLowerCase();
+              let conf = 'tinggi', label = 'Tinggi · Cocok Persis', badge = 'bg-emerald-100 text-emerald-800', needs = false;
+              if (!qty) { conf = 'sedang'; label = 'Perlu Cek · Qty Kosong'; badge = 'bg-amber-100 text-amber-800'; needs = true; }
+              else if (lower.includes('brownis') || lower.includes('resol')) { conf = 'sedang'; label = 'Sedang · Fuzzy Match'; badge = 'bg-amber-100 text-amber-800'; needs = true; }
+              else if (!/(brownies|lemper|risol|bolu|nastar)/i.test(lower)) { conf = 'rendah'; label = 'Rendah · Cek Produk'; badge = 'bg-rose-100 text-rose-800'; needs = true; }
+              items.push({ product: name, qty, raw: seg, confidence: conf, label, badgeClass: badge, needsReview: needs });
+            }
+          }
+          return items;
+        }
+      };
+    }
+  </script>
+</body>
+</html>

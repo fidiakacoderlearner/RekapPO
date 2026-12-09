@@ -1,32 +1,81 @@
-/* RekapPO Design System - Custom Components */
-/* Based on design-system/rekappo/MASTER.md */
+/* RekapPO Design System — Glassmorphism Light + Modern SaaS */
+/* Source of Truth: design-system/rekappo/MASTER.md */
 
-/* Custom scrollbar for webkit */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #E8F1F4;
-}
-::-webkit-scrollbar-thumb {
-  background: #5EEAD4;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #0D9488;
+:root {
+  --color-primary: #0D9488;
+  --color-primary-dark: #0F766E;
+  --color-secondary: #14B8A6;
+  --color-accent: #EA580C;
+  --color-background: #F8FAFC;
+  --color-foreground: #0F172A;
+  --color-card: rgba(255, 255, 255, 0.85);
+  --color-border: #E2E8F0;
 }
 
-/* Smooth scrolling */
 html {
   scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: #F8FAFC;
+  color: #0F172A;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle mesh gradient backdrop for hero & app header */
+.bg-mesh {
+  background-color: #F8FAFC;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.10) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(234, 88, 12, 0.08) 0px, transparent 45%),
+    radial-gradient(at 50% 100%, rgba(20, 184, 166, 0.07) 0px, transparent 50%);
+}
+
+/* Glassmorphism surfaces */
+.glass-nav {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+}
+
+.bento-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 16px -4px rgba(15, 23, 42, 0.04);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.bento-card:hover {
+  border-color: #99F6E4;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.08), 0 12px 24px -6px rgba(15, 23, 42, 0.06);
+}
+
+/* Minimum 44px touch target */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid #0D9488;
+  outline-offset: 2px;
 }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -34,143 +83,20 @@ html {
   }
 }
 
-/* Focus visible for accessibility */
-:focus-visible {
-  outline: 2px solid #0D9488;
-  outline-offset: 2px;
-}
-
-/* Touch target minimum */
-.btn-touch,
-.touch-target {
-  min-height: 44px;
-  min-width: 44px;
-}
-
-/* Flat design card */
-.card-flat {
-  background: #FFFFFF;
-  border: 1px solid #E8F1F4;
-  border-radius: 8px;
-  transition: all 200ms ease;
-}
-
-.card-flat:hover {
-  border-color: #5EEAD4;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-}
-
-/* Status badges */
-.badge-confidence {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.badge-confidence-tinggi {
-  background: #CCFBF1;
-  color: #134E4A;
-}
-
-.badge-confidence-sedang {
-  background: #FEF3C7;
-  color: #92400E;
-}
-
-.badge-confidence-rendah {
-  background: #FEE2E2;
-  color: #991B1B;
-}
-
-.badge-confidence-tidak-dikenali {
-  background: #E8F1F4;
-  color: #475569;
-}
-
-/* Payment status badges */
-.badge-payment {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.badge-payment-belum {
-  background: #FEE2E2;
-  color: #991B1B;
-}
-
-.badge-payment-dp {
-  background: #FEF3C7;
-  color: #92400E;
-}
-
-.badge-payment-lunas {
-  background: #CCFBF1;
-  color: #134E4A;
-}
-
-/* Tab styles */
-.tab-active {
-  background: #0D9488;
-  color: #FFFFFF;
-}
-
-.tab-inactive {
-  background: #FFFFFF;
-  color: #475569;
-  border: 1px solid #E8F1F4;
-}
-
-/* Table responsive */
-@media (max-width: 768px) {
-  .table-responsive {
-    display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-}
-
-/* Print styles */
+/* Print optimization for Rekap Produksi */
 @media print {
-  .no-print {
-    display: none !important;
-  }
-  
-  body {
-    background: white !important;
-  }
-  
-  .card-flat {
-    border: 1px solid #ddd !important;
+  .no-print { display: none !important; }
+  body { background: #FFFFFF !important; color: #000000 !important; }
+  .bento-card, .glass-card {
     box-shadow: none !important;
+    border: 1px solid #CBD5E1 !important;
+    background: #FFFFFF !important;
   }
+  .print-break-inside-avoid { break-inside: avoid; }
 }
 
-/* Animation */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 200ms ease-out;
-}
-
-@keyframes slideIn {
-  from { opacity: 0; transform: translateX(-10px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-.animate-slide-in {
-  animation: slideIn 200ms ease-out;
-}
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #F1F5F9; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #0D9488; }

@@ -1,403 +1,330 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RekapPO - Review Pesanan</title>
+  <title>RekapPO — Review Pesanan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js" defer></script>
   <script>
     tailwind.config = {
       theme: {
-        colors: {
-          primary: '#0D9488',
-          secondary: '#D97706',
-          background: '#F0FDFA',
-          foreground: '#134E4A',
-          card: '#FFFFFF',
-          muted: '#E8F1F4',
-          border: '#5EEAD4',
-          destructive: '#DC2626',
-        },
-        fontFamily: {
-          sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
-        },
+        extend: {
+          colors: {
+            brand: { 50: '#F0FDFA', 100: '#CCFBF1', 200: '#99F6E4', 500: '#14B8A6', 600: '#0D9488', 700: '#0F766E', 900: '#134E4A' },
+            cta: { 500: '#F97316', 600: '#EA580C', 700: '#C2410C' }
+          },
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] }
+        }
       }
     }
   </script>
-  <style>
-    @layer utilities {
-      .badge-pattern {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        line-height: 1;
-      }
-      .badge-pattern-sedang { background: #FEF3C7; color: #92400E; }
-      .badge-pattern-low { background: #FEE2E2; color: #991B1B; }
-      .badge-pattern-high { background: #CCFBF1; color: #134E4A; }
-      .badge-payment-belum { background: #FEE2E2; color: #991B1B; }
-      .badge-payment-lunas { background: #CCFBF1; color: #134E4A; }
-      .touch-target { min-height: 44px; min-width: 44px; }
-    }
-  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.7/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="css/app.css">
 </head>
-<body class="font-sans antialiased bg-background text-foreground min-h-screen x-overflow-auto">
-
-  <div class="max-w-7xl mx-auto p-4 sm:p-6">
-    
-    <!-- Header -->
-    <header class="flex items-center justify-between mb-6 animate-fade-in">
-      <div class="flex items-center gap-4">
-        <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-          <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4 4-4m0 0l4 4-4 4m6-4a2 2 0 01-4 0 2 2 0 014 0Z"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-2xl font-bold text-foreground">RekapPO</h1>
-          <p class="text-sm text-muted">Review & Pesanan</p>
-        </div>
-      </div>
-      
-      <button 
-        id="back-btn"
-        class="hidden sm:block px-4 py-2 rounded-lg bg-card text-primary font-medium text-sm hover:bg-muted transition-colors border border-border touch-target"
-        aria-label="Kembali ke Dashboard"
-      >
-        ← Kembali ke Dashboard
-      </button>
-    </header>
-    
-    <!-- Summary Bar -->
-    <section class="bg-card rounded-lg p-4 sm:p-6 mb-6 animate-fade-in" style="transition-delay: 100ms;">
-      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4 4-4m0 0l4 4-4 4m6-4a2 2 0 01-4 0 2 2 0 014 0Z"/>
-          </svg>
-          <div>
-            <p class="text-xs text-muted-foreground mb-1">Total Pesanan</p>
-            <p class="text-lg font-bold text-foreground">12</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-3">
-          <svg class="w-5 h-5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 11l3 3m0 0l3-3m-3 3v-6m4 6l-3-3m-3 3l-3-3m-3 3v-6"/>
-          </svg>
-          <div>
-            <p class="text-xs text-muted-foreground mb-1">Perlu Review</p>
-            <p class="text-lg font-bold text-red-600">4</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-3">
-          <svg class="w-5 h-5 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-6c0-.71.055-1.423.314-2.057M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2.666c0-.71-.055-1.423-.314-2.057M7 20v-2.666c0-.71-.055-1.423-.314-2.057"/>
-          </svg>
-          <div>
-            <p class="text-xs text-muted-foreground mb-1">Duplikat</p>
-            <p class="text-lg font-bold text-orange-600">2</p>
-          </div>
-        </div>
-      </div>
-    </section>
-    
-    <!-- Tabs -->
-    <div class="flex gap-1 mb-4 animate-fade-in" style="transition-delay: 200ms;">
-      <button class="tab-active px-4 py-2 rounded-lg font-medium text-sm touch-target">Semua</button>
-      <button class="tab-inactive px-4 py-2 rounded-lg font-medium text-sm touch-target">Perlu Dicek</button>
-      <button class="tab-inactive px-4 py-2 rounded-lg font-medium text-sm touch-target">Duplikat</button>
-      <button class="tab-inactive px-4 py-2 rounded-lg font-medium text-sm touch-target">Diabaikan</button>
-    </div>
-    
-    <!-- Order Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      
-      <!-- Order Card 1: Review Needed -->
-      <article class="card-flat p-5 rounded-lg animate-fade-in animate-slide-in" style="transition-delay: 300ms;">
-        <div class="flex justify-between items-start mb-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold uppercase text-muted">Pesanan #001</span>
-            <span class="badge-pattern badge-pattern-sedang ml-auto">Sedang</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-            </svg>
-            <span class="text-xs font-medium text-muted">Bawa #1</span>
-          </div>
-        </div>
-        
-        <div class="mb-4">
-          <p class="text-sm font-medium text-foreground mb-2">Rina Sari</p>
-          <p class="text-xs text-muted-foreground mb-1">081234567890 · 2 jam yang lalu</p>
-          <div class="bg-muted rounded p-3 text-sm text-foreground font-mono mb-2 overflow-x-auto">
-            2x brownies coklat, 1 box lemper, resol mayo x3
-          </div>
-        </div>
-        
-        <div class="space-y-3 mb-5">
-          <div class="flex items-center gap-3 border-b border-border pb-2">
-            <div class="flex-1">
-              <label class="block text-xs font-medium text-muted mb-1">Produk</label>
-              <select class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-                <option>Brownies Coklat</option>
-                <option>Lemper</option>
-                <option>Resol Mayo</option>
-              </select>
-            </div>
-            <div class="w-24">
-              <label class="block text-xs font-medium text-muted mb-1">Qty</label>
-              <input type="number" value="2" class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-            </div>
-            <button class="text-red-500 hover:text-red-700 text-sm font-medium p-2 rounded-lg hover:bg-red-50" aria-label="Hapus item">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-              </svg>
-            </button>
-          </div>
-          
-          <div class="flex items-center gap-3 border-b border-border pb-2">
-            <div class="flex-1">
-              <label class="block text-xs font-medium text-muted mb-1">Produk</label>
-              <select class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-                <option>Lemper</option>
-                <option>Brownies Coklat</option>
-                <option>Resol Mayo</option>
-              </select>
-            </div>
-            <div class="w-24">
-              <label class="block text-xs font-medium text-muted mb-1">Qty</label>
-              <input type="number" value="1" class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-            </div>
-            <button class="text-red-500 hover:text-red-700 text-sm font-medium p-2 rounded-lg hover:bg-red-50" aria-label="Hapus item">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-        
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="badge-pattern badge-pattern-high ml-2">Saran: Brownies Coklat</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <span class="text-xs font-medium text-primary">Rp 45.000</span>
-          </div>
-        </div>
-        
-        <button class="w-full mt-5 py-3 rounded-lg bg-primary text-white font-medium text-sm hover:bg-emerald-700 transition-colors touch-target">
-          Simpan Alias
-        </button>
-      </article>
-      
-      <!-- Order Card 2: Review Needed -->
-      <article class="card-flat p-5 rounded-lg animate-fade-in animate-slide-in" style="transition-delay: 400ms;">
-        <div class="flex justify-between items-start mb-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold uppercase text-muted">Pesanan #002</span>
-            <span class="badge-pattern badge-pattern-low">Rendah</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-            </svg>
-            <span class="text-xs font-medium text-muted">Bawa #2</span>
-          </div>
-        </div>
-        
-        <div class="mb-4">
-          <p class="text-sm font-medium text-foreground mb-2">Budi Setiawan</p>
-          <p class="text-xs text-muted-foreground mb-1">081298765432 · 1 jam yang lalu</p>
-          <div class="bg-muted rounded p-3 text-sm text-foreground font-mono mb-2 overflow-x-auto">
-            3x kue nastar, oles coklat 1 porsi
-          </div>
-        </div>
-        
-        <div class="space-y-3 mb-5">
-          <div class="flex items-center gap-3 border-b border-border pb-2">
-            <div class="flex-1">
-              <label class="block text-xs font-medium text-muted mb-1">Produk</label>
-              <select class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-                <option>Kue Nastar</option>
-                <option>Oles Coklat</option>
-                <option>Brownies Coklat</option>
-              </select>
-            </div>
-            <div class="w-24">
-              <label class="block text-xs font-medium text-muted mb-1">Qty</label>
-              <input type="number" value="3" class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-            </div>
-          </div>
-          
-          <div class="flex items-center gap-3 border-b border-border pb-2">
-            <div class="flex-1">
-              <label class="block text-xs font-medium text-muted mb-1">Produk</label>
-              <select class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-                <option>Oles Coklat</option>
-                <option>Kue Nastar</option>
-              </select>
-            </div>
-            <div class="w-24">
-              <label class="block text-xs font-medium text-muted mb-1">Qty</label>
-              <input type="number" value="1" class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-            </div>
-          </div>
-        </div>
-        
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="badge-pattern badge-pattern-low ml-2">Saran: Kue Nastar</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <span class="text-xs font-medium text-primary">Rp 32.000</span>
-          </div>
-        </div>
-        
-        <button class="w-full mt-5 py-3 rounded-lg bg-primary text-white font-medium text-sm hover:bg-emerald-700 transition-colors touch-target">
-          Simpan Alias
-        </button>
-      </article>
-      
-      <!-- Order Card 3: Ready -->
-      <article class="card-flat p-5 rounded-lg animate-fade-in animate-slide-in" style="transition-delay: 500ms;">
-        <div class="flex justify-between items-start mb-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold uppercase text-muted">Pesanan #003</span>
-            <span class="badge-pattern badge-pattern-high">Tinggi</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4 4-4m0 0l4 4-4 4m6-4a2 2 0 01-4 0 2 2 0 014 0Z"/>
-            </svg>
-            <span class="text-xs font-medium text-primary">Bawa #3</span>
-          </div>
-        </div>
-        
-        <div class="mb-4">
-          <p class="text-sm font-medium text-foreground mb-2">Siti Wulandari</p>
-          <p class="text-xs text-muted-foreground mb-1">081255554444 · 45 menit lalu</p>
-          <div class="bg-muted rounded p-3 text-sm text-foreground font-mono mb-2 overflow-x-auto">
-            bolu pandan x2 sama bolu keju masing2 1
-          </div>
-        </div>
-        
-        <div class="space-y-3 mb-5">
-          <div class="flex items-center gap-3 border-b border-border pb-2">
-            <div class="flex-1">
-              <label class="block text-xs font-medium text-muted mb-1">Produk</label>
-              <select class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-                <option>Bolu Pandan</option>
-                <option>Bolu Keju</option>
-              </select>
-            </div>
-            <div class="w-24">
-              <label class="block text-xs font-medium text-muted mb-1">Qty</label>
-              <input type="number" value="2" class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-            </div>
-          </div>
-          
-          <div class="flex items-center gap-3 border-b border-border pb-2">
-            <div class="flex-1">
-              <label class="block text-xs font-medium text-muted mb-1">Produk</label>
-              <select class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-                <option>Bolu Keju</option>
-                <option>Bolu Pandan</option>
-              </select>
-            </div>
-            <div class="w-24">
-              <label class="block text-xs font-medium text-muted mb-1">Qty</label>
-              <input type="number" value="1" class="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors">
-            </div>
-          </div>
-        </div>
-        
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="badge-pattern badge-pattern-high ml-2">Hasil parsing manual</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <span class="text-xs font-medium text-primary">Rp 67.000</span>
-          </div>
-        </div>
-        
-        <button class="w-full mt-5 py-3 rounded-lg bg-primary text-white font-medium text-sm hover:bg-emerald-700 transition-colors touch-target">
-          Setujui
-        </button>
-      </article>
-      
-    </div>
-    
-    <!-- Empty State (for when all approved) -->
-    <div class="hidden mt-8 p-8 bg-card rounded-lg text-center border-2 border-border border-dashed">
-      <svg class="w-16 h-16 text-muted mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-      </svg>
-      <h3 class="text-lg font-bold text-foreground mb-2">Semua pesanan sudah direview</h3>
-      <p class="text-muted text-sm">Klik tombol di bawah untuk menyimpan dan membuat rekap produksi.</p>
-      <button class="mt-4 py-3 px-6 rounded-lg bg-primary text-white font-medium hover:bg-emerald-700 transition-colors touch-target">
-        Simpan Semua & Buat Rekap
-      </button>
-    </div>
-    
+<body class="bg-mesh text-slate-900 pb-24 lg:pb-8" x-data="reviewApp()">
+  <!-- Toast notification -->
+  <div x-show="toast" x-cloak class="fixed top-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span x-text="toast"></span>
   </div>
-  
+
+  <div class="min-h-screen flex">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-slate-200 sticky top-0 h-screen p-4 justify-between">
+      <div class="space-y-6">
+        <a href="landing.html" class="flex items-center gap-2.5 px-2 pt-1">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-brand-500 text-white flex items-center justify-center shadow-sm font-bold">R</div>
+          <div><span class="font-extrabold text-lg">Rekap<span class="text-brand-600">PO</span></span><p class="text-[11px] text-slate-500">Dapur Bu Sari</p></div>
+        </a>
+        <nav class="space-y-1 text-sm font-medium">
+          <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50">Dashboard &amp; Sesi PO</a>
+          <a href="import.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50">Tempel Chat</a>
+          <a href="review.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-50 text-brand-700 font-bold">Review Pesanan</a>
+          <a href="production.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50">Rekap Produksi</a>
+          <a href="billing.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50">Tagihan</a>
+          <a href="anatomy.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-500 hover:bg-slate-50 text-xs mt-4 border-t border-slate-100 pt-3">Anatomi UI</a>
+        </nav>
+      </div>
+      <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+        <strong>Belum Disimpan:</strong> Semua perubahan hanya di staging sampai tombol <strong>Setujui Semua</strong> ditekan.
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="glass-nav sticky top-0 z-30 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Review Batch Staging #104</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">PO Natal &amp; Akhir Tahun · Periksa item bertanda kuning/merah sebelum setujui</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button @click="mergeDuplicates()" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer touch-target">
+            Gabung Pelanggan Sama
+          </button>
+          <button @click="approveAll()" :disabled="!canApproveAll"
+                  :class="canApproveAll ? 'bg-brand-600 hover:bg-brand-700 text-white cursor-pointer' : 'bg-slate-200 text-slate-500 cursor-not-allowed'"
+                  type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-colors touch-target">
+            Setujui &amp; Simpan (<span x-text="includedCount"></span>)
+          </button>
+        </div>
+      </header>
+
+      <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-5">
+        <!-- Summary + Filter Tabs -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button @click="tab = 'all'" :class="tab === 'all' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200'" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer touch-target">
+              Semua (<span x-text="orders.length"></span>)
+            </button>
+            <button @click="tab = 'review'" :class="tab === 'review' ? 'bg-amber-600 text-white' : 'bg-white text-slate-700 border border-slate-200'" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer touch-target">
+              Perlu Dicek (<span x-text="needsReviewCount"></span>)
+            </button>
+            <button @click="tab = 'duplicate'" :class="tab === 'duplicate' ? 'bg-rose-600 text-white' : 'bg-white text-slate-700 border border-slate-200'" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer touch-target">
+              Duplikat (<span x-text="duplicateCount"></span>)
+            </button>
+            <button @click="tab = 'ignored'" :class="tab === 'ignored' ? 'bg-slate-700 text-white' : 'bg-white text-slate-700 border border-slate-200'" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer touch-target">
+              Diabaikan (<span x-text="ignored.length"></span>)
+            </button>
+          </div>
+          <p class="text-xs text-slate-500">Total estimasi batch: <strong class="text-slate-900" x-text="formatRupiah(batchTotal)"></strong></p>
+        </div>
+
+        <!-- Ignored List View -->
+        <div x-show="tab === 'ignored'" x-cloak class="bento-card p-5 space-y-3">
+          <h2 class="text-sm font-extrabold text-slate-900">Baris Chat yang Diabaikan Parser</h2>
+          <template x-for="(ig, idx) in ignored" :key="idx">
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <span class="font-mono text-slate-700" x-text="ig.text"></span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-bold" x-text="ig.reason"></span>
+            </div>
+          </template>
+        </div>
+
+        <!-- Order Cards -->
+        <div x-show="tab !== 'ignored'" class="space-y-4">
+          <template x-for="(order, oIdx) in filteredOrders" :key="order.temp_id">
+            <article class="bento-card overflow-hidden" :class="order.is_duplicate && !order.include ? 'opacity-65' : ''">
+              <!-- Card Top Header -->
+              <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                    <input type="checkbox" x-model="order.include" class="w-4 h-4 accent-brand-600 rounded">
+                    <span>Sertakan</span>
+                  </label>
+                  <input type="text" x-model="order.customer_name" placeholder="Nama Pelanggan (Wajib)"
+                         class="px-3 py-1.5 rounded-lg border text-sm font-bold bg-white focus:border-brand-600 focus:outline-none"
+                         :class="!order.customer_name.trim() ? 'border-rose-400 bg-rose-50' : 'border-slate-200'">
+                  <span x-show="order.is_duplicate" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 text-[11px] font-bold">
+                    Duplikat (Hash Cocok)
+                  </span>
+                  <span x-show="order.payment_hint" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-100 text-teal-800 text-[11px] font-bold">
+                    Petunjuk Bayar Terdeteksi
+                  </span>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs text-slate-500">Subtotal:</span>
+                  <span class="text-sm font-extrabold text-slate-900 ml-1" x-text="formatRupiah(orderTotal(order))"></span>
+                </div>
+              </div>
+
+              <!-- Side-by-side: Raw Chat vs Parsed Items -->
+              <div class="grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                <!-- Left: Raw Text & Notes -->
+                <div class="lg:col-span-4 p-5 bg-slate-50/40 space-y-3">
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Teks Chat Asli</p>
+                    <div class="p-3 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed whitespace-pre-line" x-text="order.raw_chat"></div>
+                  </div>
+                  <div x-show="order.notes">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Catatan Terdeteksi</p>
+                    <p class="text-xs text-slate-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2" x-text="order.notes"></p>
+                  </div>
+                </div>
+
+                <!-- Right: Editable Items -->
+                <div class="lg:col-span-8 p-5 space-y-3">
+                  <template x-for="(item, iIdx) in order.items" :key="iIdx">
+                    <div class="p-3.5 rounded-xl border space-y-2.5"
+                         :class="item.needs_review ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white'">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-mono text-slate-500" x-text="'Segmen: \"' + item.raw_text + '\"'"></span>
+                        <!-- Confidence Badge (Text + Icon) -->
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold"
+                              :class="badgeStyle(item.confidence)">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path x-show="item.confidence === 'tinggi'" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            <path x-show="item.confidence !== 'tinggi'" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                          </svg>
+                          <span x-text="badgeLabel(item)"></span>
+                        </span>
+                      </div>
+
+                      <div class="grid grid-cols-12 gap-2 items-center">
+                        <div class="col-span-12 sm:col-span-6">
+                          <select x-model.number="item.product_id" @change="onProductChange(item)"
+                                  class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs sm:text-sm font-semibold bg-white focus:border-brand-600 focus:outline-none touch-target">
+                            <option value="">-- Pilih Produk --</option>
+                            <template x-for="p in catalog" :key="p.id">
+                              <option :value="p.id" x-text="p.name + ' (' + formatRupiah(p.price) + ')'"></option>
+                            </template>
+                          </select>
+                        </div>
+                        <div class="col-span-5 sm:col-span-2">
+                          <input type="number" min="1" max="999" x-model.number="item.qty" placeholder="Qty"
+                                 class="w-full px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold text-center bg-white focus:border-brand-600 focus:outline-none touch-target"
+                                 :class="!item.qty || item.qty < 1 ? 'border-rose-400 bg-rose-50' : 'border-slate-200'">
+                        </div>
+                        <div class="col-span-5 sm:col-span-3 text-right text-xs sm:text-sm font-bold text-slate-800" x-text="formatRupiah(itemSubtotal(item))"></div>
+                        <div class="col-span-2 sm:col-span-1 text-right">
+                          <button @click="order.items.splice(iIdx, 1)" type="button" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer" aria-label="Hapus baris">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- Suggestion Chips + Save Alias -->
+                      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-1.5" x-show="item.suggestions && item.suggestions.length">
+                          <span class="text-[11px] text-slate-500">Saran:</span>
+                          <template x-for="s in item.suggestions" :key="s.product_id">
+                            <button @click="applySuggestion(item, s.product_id)" type="button"
+                                    class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-brand-500 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                              <span x-text="productName(s.product_id) + ' (' + Math.round(s.score*100) + '%)'"></span>
+                            </button>
+                          </template>
+                        </div>
+                        <button x-show="item.product_id && item.confidence !== 'tinggi'"
+                                @click="saveAlias(item)" type="button"
+                                class="ml-auto px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-[11px] font-bold cursor-pointer">
+                          + Simpan "<span x-text="item.name_text"></span>" sebagai Alias
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+
+                  <button @click="addManualItem(order)" type="button" class="text-xs font-bold text-brand-600 hover:text-brand-700 cursor-pointer py-1">
+                    + Tambah Item Manual
+                  </button>
+                </div>
+              </div>
+            </article>
+          </template>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 glass-nav border-t border-slate-200 z-40 px-2 py-1.5 flex justify-around text-[11px] font-semibold">
+    <a href="index.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">Sesi PO</a>
+    <a href="import.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">Tempel</a>
+    <a href="review.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-brand-600 font-bold">Review</a>
+    <a href="production.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">Dapur</a>
+    <a href="billing.html" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500">Tagihan</a>
+  </nav>
+
   <script>
-    document.addEventListener('alpine:init', () => {
-      Alpine.data('reviewStore', () => ({
+    function reviewApp() {
+      return {
+        tab: 'all',
+        toast: '',
+        catalog: [
+          { id: 1, name: 'Brownies Coklat', price: 45000 },
+          { id: 2, name: 'Lemper Ayam', price: 25000 },
+          { id: 3, name: 'Risol Mayo', price: 20000 },
+          { id: 4, name: 'Bolu Pandan', price: 35000 },
+          { id: 5, name: 'Kue Nastar', price: 65000 }
+        ],
+        ignored: [
+          { text: '06/12/26 09:20 - +62 812-3456-7890: <Media tidak disertakan>', reason: 'media' },
+          { text: '06/12/26 09:21 - Dapur Bu Sari: Baik kak dicatat ya', reason: 'seller_message' }
+        ],
         orders: [
           {
-            id: 1,
-            customer_name: 'Rina Sari',
+            temp_id: 'm1', include: true, customer_name: 'Rina', customer_key: 'rina',
+            is_duplicate: false, payment_hint: true,
+            notes: 'Alamat: gg mawar no 4',
+            raw_chat: '06/12/26 09:15 - Rina: kak pesan 2x brownis coklat, 1 box lemper\nAlamat: gg mawar no 4, sudah tf ya kak',
             items: [
-              { product_name: 'Brownies Coklat', qty: 2, confidence: 'sedang', needs_review: true },
-              { product_name: 'Lemper', qty: 1, confidence: 'sedang', needs_review: true }
-            ],
-            total: 45000
+              { raw_text: '2x brownis coklat', name_text: 'brownis coklat', qty: 2, product_id: 1, confidence: 'sedang', needs_review: true, reason: 'fuzzy_match', suggestions: [{ product_id: 1, score: 0.88 }] },
+              { raw_text: '1 box lemper', name_text: 'lemper', qty: 1, product_id: 2, confidence: 'tinggi', needs_review: false, reason: 'exact_alias', suggestions: [] }
+            ]
           },
           {
-            id: 2,
-            customer_name: 'Budi Setiawan',
+            temp_id: 'm2', include: true, customer_name: 'Dewi', customer_key: 'dewi',
+            is_duplicate: false, payment_hint: false, notes: '',
+            raw_chat: '06/12/26 09:22 - Dewi: brownies',
             items: [
-              { product_name: 'Kue Nastar', qty: 3, confidence: 'rendah', needs_review: true },
-              { product_name: 'Oles Coklat', qty: 1, confidence: 'rendah', needs_review: true }
-            ],
-            total: 32000
+              { raw_text: 'brownies', name_text: 'brownies', qty: null, product_id: 1, confidence: 'sedang', needs_review: true, reason: 'qty_missing', suggestions: [] }
+            ]
           },
           {
-            id: 3,
-            customer_name: 'Siti Wulandari',
+            temp_id: 'm3', include: true, customer_name: 'Sari', customer_key: 'sari',
+            is_duplicate: false, payment_hint: false, notes: '',
+            raw_chat: '06/12/26 09:30 - Sari: browniez 2',
             items: [
-              { product_name: 'Bolu Pandan', qty: 2, confidence: 'tinggi', needs_review: false },
-              { product_name: 'Bolu Keju', qty: 1, confidence: 'tinggi', needs_review: false }
-            ],
-            total: 67000
+              { raw_text: 'browniez 2', name_text: 'browniez', qty: 2, product_id: '', confidence: 'rendah', needs_review: true, reason: 'low_similarity', suggestions: [{ product_id: 1, score: 0.72 }, { product_id: 4, score: 0.41 }] }
+            ]
+          },
+          {
+            temp_id: 'm4', include: false, customer_name: 'Budi', customer_key: 'budi',
+            is_duplicate: true, payment_hint: false, notes: '',
+            raw_chat: '06/12/26 09:21 - Budi: risol mayo x3 (sudah pernah diimpor)',
+            items: [
+              { raw_text: 'risol mayo x3', name_text: 'risol mayo', qty: 3, product_id: 3, confidence: 'tinggi', needs_review: false, reason: 'exact_alias', suggestions: [] }
+            ]
           }
         ],
-        
-        init() {},
-        
-        formatRupiah(amount) {
-          return 'Rp ' + amount.toLocaleString('id-ID');
+        get filteredOrders() {
+          if (this.tab === 'review') return this.orders.filter(o => o.items.some(i => i.needs_review) || !o.customer_name.trim());
+          if (this.tab === 'duplicate') return this.orders.filter(o => o.is_duplicate);
+          return this.orders;
         },
-        
-        saveAlias(orderId) {
-          alert('Alias disimpan untuk pesanan #' + orderId);
+        get needsReviewCount() { return this.orders.filter(o => o.items.some(i => i.needs_review)).length; },
+        get duplicateCount() { return this.orders.filter(o => o.is_duplicate).length; },
+        get includedCount() { return this.orders.filter(o => o.include).length; },
+        get batchTotal() { return this.orders.filter(o => o.include).reduce((sum, o) => sum + this.orderTotal(o), 0); },
+        get canApproveAll() {
+          const inc = this.orders.filter(o => o.include);
+          if (!inc.length) return false;
+          return inc.every(o => o.customer_name.trim() && o.items.length > 0 && o.items.every(i => i.product_id && i.qty >= 1 && i.qty <= 999));
         },
-        
-        approveOrder(orderId) {
-          alert('Pesanan #' + orderId + ' disetujui');
-        }
-      }));
-    });
+        productPrice(id) { return this.catalog.find(p => p.id == id)?.price || 0; },
+        productName(id) { return this.catalog.find(p => p.id == id)?.name || 'Produk'; },
+        itemSubtotal(item) { return (item.qty || 0) * this.productPrice(item.product_id); },
+        orderTotal(order) { return order.items.reduce((s, i) => s + this.itemSubtotal(i), 0); },
+        formatRupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); },
+        badgeStyle(c) {
+          if (c === 'tinggi') return 'bg-emerald-100 text-emerald-800';
+          if (c === 'sedang') return 'bg-amber-100 text-amber-800';
+          return 'bg-rose-100 text-rose-800';
+        },
+        badgeLabel(item) {
+          if (item.reason === 'qty_missing') return 'Perlu Cek · Qty Kosong';
+          if (item.confidence === 'tinggi') return 'Tinggi · Cocok Persis';
+          if (item.confidence === 'sedang') return 'Sedang · Fuzzy Match';
+          return 'Rendah · Pilih Manual';
+        },
+        onProductChange(item) { if (item.product_id && item.qty >= 1) item.needs_review = false; },
+        applySuggestion(item, pid) { item.product_id = pid; this.onProductChange(item); },
+        addManualItem(order) {
+          order.items.push({ raw_text: 'manual', name_text: 'manual', qty: 1, product_id: 1, confidence: 'tinggi', needs_review: false, reason: 'exact_alias', suggestions: [] });
+        },
+        saveAlias(item) {
+          item.confidence = 'tinggi';
+          item.needs_review = false;
+          this.showToast(`Alias "${item.name_text}" disimpan untuk ${this.productName(item.product_id)}`);
+        },
+        mergeDuplicates() { this.showToast('Pesanan dengan customer_key sama siap digabungkan.'); },
+        approveAll() {
+          if (!this.canApproveAll) return;
+          this.showToast(`${this.includedCount} pesanan disetujui ke Sesi PO! Mengarahkan ke Rekap...`);
+        },
+        showToast(msg) { this.toast = msg; setTimeout(() => this.toast = '', 3200); }
+      };
+    }
   </script>
 </body>
 </html>
