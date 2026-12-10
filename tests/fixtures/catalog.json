@@ -1,0 +1,74 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Brownies Coklat",
+      "price": 45000,
+      "unit": "box",
+      "aliases": ["brownies", "brownis coklat", "brownies coklat"]
+    },
+    {
+      "id": 2,
+      "name": "Brownies Keju",
+      "price": 50000,
+      "unit": "box",
+      "aliases": ["brownis keju", "brownies keju", "brownies cheese"]
+    },
+    {
+      "id": 3,
+      "name": "Bolu Pandan",
+      "price": 60000,
+      "unit": "loyang",
+      "aliases": ["bolu pandhan", "pandan cake"]
+    },
+    {
+      "id": 4,
+      "name": "Bolu Keju",
+      "price": 65000,
+      "unit": "loyang",
+      "aliases": ["bolu cheese", "bolu keju lumer"]
+    },
+    {
+      "id": 5,
+      "name": "Risol Mayo",
+      "price": 8000,
+      "unit": "pcs",
+      "aliases": ["risoles mayo", "risol", "risol mayo pedas"]
+    },
+    {
+      "id": 6,
+      "name": "Lemper Ayam",
+      "price": 5000,
+      "unit": "pcs",
+      "aliases": ["lemper", "lempar ayam", "lempir"]
+    },
+    {
+      "id": 7,
+      "name": "Pisang Bakar Coklat",
+      "price": 15000,
+      "unit": "porsi",
+      "aliases": ["pisang bakar", "pisang coklat", "pisang bakar coklat keju"]
+    },
+    {
+      "id": 8,
+      "name": "Bolu 3 Rasa",
+      "price": 70000,
+      "unit": "loyang",
+      "aliases": ["bolu tiga rasa", "bolu 3r"]
+    },
+    {
+      "id": 9,
+      "name": "Es Teh Manis",
+      "price": 5000,
+      "unit": "cup",
+      "aliases": ["es teh", "teh manis", "esteh"]
+    },
+    {
+      "id": 10,
+      "name": "Lapis Legit",
+      "price": 150000,
+      "unit": "loyang",
+      "aliases": ["lapis", "laplegit"]
+    }
+  ]
+}

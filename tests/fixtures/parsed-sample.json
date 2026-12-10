@@ -1,0 +1,288 @@
+{
+  "version": "1.0",
+  "messages_total": 16,
+  "orders": [
+    {
+      "temp_id": "m1",
+      "customer_name": "Rina",
+      "customer_phone": null,
+      "customer_key": "rina",
+      "sent_at": "2026-12-06T09:15:00+07:00",
+      "message_hashes": ["df85cf86cf940f23fda39ee04d422f289e042ca311bdab971749b58c96a46d42"],
+      "notes": ["Alamat: gg mawar no 4"],
+      "payment_hint": true,
+      "is_duplicate": false,
+      "flags": [],
+      "items": [
+        {
+          "raw_text": "2x brownis coklat",
+          "name_text": "brownis coklat",
+          "qty": 2,
+          "product_id": 1,
+          "product_name": "Brownies Coklat",
+          "confidence": "tinggi",
+          "needs_review": false,
+          "reason": "exact_alias",
+          "suggestions": [{ "product_id": 1, "score": 1 }]
+        }
+      ]
+    },
+    {
+      "temp_id": "m2",
+      "customer_name": "Budi",
+      "customer_phone": null,
+      "customer_key": "budi",
+      "sent_at": "2026-12-06T09:20:00+07:00",
+      "message_hashes": ["6b9da279b17ee9a7af664add7f3c267b48e46fe4ad19b96dd1218347b5ecb4ed"],
+      "notes": [],
+      "payment_hint": false,
+      "is_duplicate": false,
+      "flags": ["needs_review"],
+      "items": [
+        {
+          "raw_text": "1 box brownis keju",
+          "name_text": "brownis keju",
+          "qty": 1,
+          "product_id": 2,
+          "product_name": "Brownies Keju",
+          "confidence": "sedang",
+          "needs_review": true,
+          "reason": "fuzzy_match",
+          "suggestions": [{ "product_id": 2, "score": 0.88 }]
+        }
+      ]
+    },
+    {
+      "temp_id": "m3",
+      "customer_name": "Sari",
+      "customer_phone": null,
+      "customer_key": "sari",
+      "sent_at": "2026-12-06T09:25:00+07:00",
+      "message_hashes": ["30ff726a741fdc256ac0e2f861c4f4f4edce9511733cdeaa04aa6ea09b9ca3fa"],
+      "notes": ["Jam ambil jam 16:00"],
+      "payment_hint": false,
+      "is_duplicate": false,
+      "flags": ["needs_review"],
+      "items": [
+        {
+          "raw_text": "2 pisang molen",
+          "name_text": "pisang molen",
+          "qty": 2,
+          "product_id": null,
+          "product_name": null,
+          "confidence": "rendah",
+          "needs_review": true,
+          "reason": "low_similarity",
+          "suggestions": [
+            { "product_id": 7, "score": 0.71 },
+            { "product_id": 8, "score": 0.67 }
+          ]
+        }
+      ]
+    },
+    {
+      "temp_id": "m4",
+      "customer_name": "Dedi",
+      "customer_phone": null,
+      "customer_key": "dedi",
+      "sent_at": "2026-12-06T09:30:00+07:00",
+      "message_hashes": ["d75bfbf176feb208ca53612c832a4736752afd19af215e51965df09978299fe2"],
+      "notes": [],
+      "payment_hint": false,
+      "is_duplicate": false,
+      "flags": ["needs_review"],
+      "items": [
+        {
+          "raw_text": "3 sushi salmon",
+          "name_text": "sushi salmon",
+          "qty": 3,
+          "product_id": null,
+          "product_name": null,
+          "confidence": "tidak_dikenali",
+          "needs_review": true,
+          "reason": "no_match",
+          "suggestions": []
+        }
+      ]
+    },
+    {
+      "temp_id": "m5",
+      "customer_name": "Eka",
+      "customer_phone": null,
+      "customer_key": "eka",
+      "sent_at": "2026-12-06T09:35:00+07:00",
+      "message_hashes": ["9d681f436b9a5395f8bca6ae64c6febd561d3a89ae4052e76a2e33b6f790a570"],
+      "notes": [],
+      "payment_hint": false,
+      "is_duplicate": false,
+      "flags": ["needs_review"],
+      "items": [
+        {
+          "raw_text": "brownies",
+          "name_text": "brownies",
+          "qty": null,
+          "product_id": 1,
+          "product_name": "Brownies Coklat",
+          "confidence": "tinggi",
+          "needs_review": true,
+          "reason": "qty_missing",
+          "suggestions": [{ "product_id": 1, "score": 1 }]
+        }
+      ]
+    },
+    {
+      "temp_id": "m6",
+      "customer_name": "Fajar",
+      "customer_phone": null,
+      "customer_key": "fajar",
+      "sent_at": "2026-12-06T09:40:00+07:00",
+      "message_hashes": ["a3bbb86855153e197b9059e70e9ca6f1c8ec78e817d648d78d96b106777edd3b"],
+      "notes": [],
+      "payment_hint": false,
+      "is_duplicate": false,
+      "flags": ["needs_review"],
+      "items": [
+        {
+          "raw_text": "brownies 1000",
+          "name_text": "brownies",
+          "qty": null,
+          "product_id": 1,
+          "product_name": "Brownies Coklat",
+          "confidence": "tinggi",
+          "needs_review": true,
+          "reason": "ambiguous_pattern",
+          "suggestions": [{ "product_id": 1, "score": 1 }]
+        }
+      ]
+    },
+    {
+      "temp_id": "m7",
+      "customer_name": "Gita",
+      "customer_phone": null,
+      "customer_key": "gita",
+      "sent_at": "2026-12-06T09:45:00+07:00",
+      "message_hashes": ["a5409d23bda30376712fac5b7dc3563158d7406e542b72eb24e01712ba4e7f10"],
+      "notes": [],
+      "payment_hint": true,
+      "is_duplicate": true,
+      "flags": ["duplicate"],
+      "items": [
+        {
+          "raw_text": "2 risol mayo",
+          "name_text": "risol mayo",
+          "qty": 2,
+          "product_id": 5,
+          "product_name": "Risol Mayo",
+          "confidence": "tinggi",
+          "needs_review": false,
+          "reason": "exact_alias",
+          "suggestions": [{ "product_id": 5, "score": 1 }]
+        }
+      ]
+    },
+    {
+      "temp_id": "m8",
+      "customer_name": null,
+      "customer_phone": "+6281234567890",
+      "customer_key": "6281234567890",
+      "sent_at": "2026-12-06T09:50:00+07:00",
+      "message_hashes": ["cc0679964959ff46f2bc95be7a4f64529919f6d37586c3ebb25de39866825779"],
+      "notes": ["Menunggu info ketersediaan"],
+      "payment_hint": false,
+      "is_duplicate": false,
+      "flags": ["no_items", "name_missing"],
+      "items": []
+    },
+    {
+      "temp_id": "m9",
+      "customer_name": "Irfan",
+      "customer_phone": null,
+      "customer_key": "irfan",
+      "sent_at": "2026-12-06T09:55:00+07:00",
+      "message_hashes": ["127fb77cd14fccd0904845f6daa7c7a4eb99c946f5b032144543ee854cebcb1b"],
+      "notes": [],
+      "payment_hint": false,
+      "is_duplicate": false,
+      "flags": ["name_guessed"],
+      "items": [
+        {
+          "raw_text": "3 lemper",
+          "name_text": "lemper",
+          "qty": 3,
+          "product_id": 6,
+          "product_name": "Lemper Ayam",
+          "confidence": "tinggi",
+          "needs_review": false,
+          "reason": "exact_alias",
+          "suggestions": [{ "product_id": 6, "score": 1 }]
+        }
+      ]
+    },
+    {
+      "temp_id": "m10",
+      "customer_name": "Joko",
+      "customer_phone": null,
+      "customer_key": "joko",
+      "sent_at": "2026-12-06T10:00:00+07:00",
+      "message_hashes": ["255d91f3928c8995483140886b05741038bf70297e40932bada42730a56bf1fe"],
+      "notes": [],
+      "payment_hint": false,
+      "is_duplicate": false,
+      "flags": ["needs_review"],
+      "items": [
+        {
+          "raw_text": "1 bolu pandan",
+          "name_text": "bolu pandan",
+          "qty": 1,
+          "product_id": 3,
+          "product_name": "Bolu Pandan",
+          "confidence": "tinggi",
+          "needs_review": false,
+          "reason": "exact_alias",
+          "suggestions": [{ "product_id": 3, "score": 1 }]
+        },
+        {
+          "raw_text": "2 es teh manis",
+          "name_text": "es teh manis",
+          "qty": 2,
+          "product_id": 9,
+          "product_name": "Es Teh Manis",
+          "confidence": "sedang",
+          "needs_review": true,
+          "reason": "fuzzy_match",
+          "suggestions": [{ "product_id": 9, "score": 0.9 }]
+        }
+      ]
+    }
+  ],
+  "ignored": [
+    {
+      "text": "Pesan dan panggilan bersifat end-to-end terenkripsi.",
+      "reason": "system_message"
+    },
+    {
+      "text": "Pesanan kak Rina sudah dicatat ya",
+      "reason": "seller_message"
+    },
+    {
+      "text": "<Media tidak disertakan>",
+      "reason": "media"
+    },
+    {
+      "text": "Halo kak",
+      "reason": "greeting"
+    },
+    {
+      "text": "wkwk",
+      "reason": "not_item"
+    }
+  ],
+  "stats": {
+    "items_total": 10,
+    "items_tinggi": 6,
+    "items_sedang": 2,
+    "items_rendah": 1,
+    "items_tidak_dikenali": 1,
+    "orders_duplicate": 1
+  }
+}
