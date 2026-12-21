@@ -58,6 +58,7 @@ export type ReviewState = {
 
 export type ReviewAction =
   | { type: "SET_CUSTOMER_NAME"; tempId: string; name: string }
+  | { type: "SET_CUSTOMER_PHONE"; tempId: string; phone: string }
   | {
       type: "SET_ITEM_PRODUCT";
       tempId: string;
@@ -522,6 +523,21 @@ export function reviewReducer(
       return { ...state, orders };
     }
 
+    case "SET_CUSTOMER_PHONE": {
+      const nextPhone = action.phone.trim().length > 0 ? action.phone : null;
+      const orders = state.orders.map((order) => {
+        if (order.temp_id !== action.tempId) {
+          return order;
+        }
+        return {
+          ...order,
+          customer_phone: nextPhone,
+          customer_key: computeCustomerKey(order.customer_name, nextPhone),
+        };
+      });
+      return { ...state, orders };
+    }
+
     case "SET_ITEM_PRODUCT": {
       const orders = state.orders.map((order) => {
         if (order.temp_id !== action.tempId) {
@@ -771,19 +787,22 @@ export function buildApprovedOrdersPayload(
 ): ApprovedOrderInput[] {
   return orders
     .filter((order) => order.included)
-    .map((order) => ({
-      customerName: order.customer_name.trim(),
-      customerPhone: order.customer_phone,
-      notes: order.notes,
-      messageHashes: order.message_hashes,
-      items: order.items
-        .filter((item) => item.product_id !== null && item.qty !== null)
-        .map((item) => ({
-          productId: item.product_id!,
-          rawText: item.raw_text,
-          qty: item.qty!,
-          matchConfidence: item.confidence,
-          needsReview: item.needs_review,
-        })),
-    }));
+    .map((order) => {
+      const trimmedPhone = order.customer_phone?.trim();
+      return {
+        customerName: order.customer_name.trim(),
+        customerPhone: trimmedPhone ? trimmedPhone : null,
+        notes: order.notes,
+        messageHashes: order.message_hashes,
+        items: order.items
+          .filter((item) => item.product_id !== null && item.qty !== null)
+          .map((item) => ({
+            productId: item.product_id!,
+            rawText: item.raw_text,
+            qty: item.qty!,
+            matchConfidence: item.confidence,
+            needsReview: item.needs_review,
+          })),
+      };
+    });
 }

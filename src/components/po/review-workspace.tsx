@@ -202,6 +202,11 @@ export function ReviewWorkspace({
     dispatch({ type: "SET_CUSTOMER_NAME", tempId, name });
   };
 
+  const handleCustomerPhoneChange = (tempId: string, phone: string) => {
+    setSubmitError(null);
+    dispatch({ type: "SET_CUSTOMER_PHONE", tempId, phone });
+  };
+
   const handleProductChange = (
     tempId: string,
     itemId: string,
@@ -828,6 +833,7 @@ export function ReviewWorkspace({
                     readOnly={readOnly}
                     aliasFeedbackByItemId={aliasFeedbackByItemId}
                     onCustomerNameChange={handleCustomerNameChange}
+                    onCustomerPhoneChange={handleCustomerPhoneChange}
                     onProductChange={handleProductChange}
                     onQtyChange={handleQtyChange}
                     onRemoveItem={handleRemoveItem}
