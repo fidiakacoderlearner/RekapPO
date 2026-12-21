@@ -2,7 +2,6 @@
 
 import {
   AlertTriangle,
-  ArrowLeft,
   CheckCircle2,
   Info,
   Merge,
@@ -12,6 +11,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { ParsedJson } from "@/lib/domain/parser/schema";
 import type { ApprovedOrderInput } from "@/lib/services/orders";
+import { PoSubnav } from "./po-subnav";
 import { IgnoredReasonBadge } from "./review-badges";
 import {
   type ReviewProductOption,
@@ -45,7 +45,7 @@ type ReviewWorkspaceProps = {
   batchId: number;
   batchStatus: BatchStatus;
   approvedAtIso: string | null;
-  sellerName: string;
+  sellerName?: string;
   data: ParsedJson;
   catalog: ReviewProductOption[];
   onSaveAlias: (input: {
@@ -86,7 +86,6 @@ export function ReviewWorkspace({
   batchId,
   batchStatus,
   approvedAtIso,
-  sellerName,
   data,
   catalog,
   onSaveAlias,
@@ -251,16 +250,24 @@ export function ReviewWorkspace({
     setAnnouncement("Satu baris item manual ditambahkan.");
   };
 
-  const handleToggleDuplicate = (tempId: string, customerLabel: string) => {
+  const handleToggleInclude = (tempId: string, customerLabel: string) => {
     setSubmitError(null);
     const target = state.orders.find((order) => order.temp_id === tempId);
-    dispatch({ type: "TOGGLE_DUPLICATE_INCLUDE", tempId });
+    dispatch({ type: "TOGGLE_ORDER_INCLUDE", tempId });
     if (target) {
-      setAnnouncement(
-        target.included
-          ? `Pesanan duplikat ${customerLabel} dikecualikan kembali.`
-          : `Pesanan duplikat ${customerLabel} disertakan dalam review.`,
-      );
+      if (target.is_duplicate) {
+        setAnnouncement(
+          target.included
+            ? `Pesanan duplikat ${customerLabel} dikecualikan kembali.`
+            : `Pesanan duplikat ${customerLabel} disertakan dalam review.`,
+        );
+      } else {
+        setAnnouncement(
+          target.included
+            ? `Pesanan ${customerLabel} dikecualikan dari batch. Buka tab Semua bila ingin menyertakannya kembali.`
+            : `Pesanan ${customerLabel} disertakan kembali dalam batch.`,
+        );
+      }
     }
   };
 
@@ -379,60 +386,10 @@ export function ReviewWorkspace({
     state.orders.length === 0 && state.ignored.length === 0;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#0F766E] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-[#134E4A]"
-      >
-        Langsung ke isi utama
-      </a>
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 text-foreground sm:px-6 sm:py-8">
+      <PoSubnav poId={poId} active="review" />
 
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <nav
-            aria-label="Navigasi halaman"
-            className="flex flex-wrap items-center gap-2"
-          >
-            <Link
-              href="/dashboard"
-              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-            >
-              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Kembali ke dasbor</span>
-            </Link>
-            <Link
-              href={`/po/${poId}/production`}
-              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-            >
-              Rekap produksi
-            </Link>
-            <Link
-              href={`/po/${poId}/billing`}
-              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-            >
-              Tagihan
-            </Link>
-            <Link
-              href="/products"
-              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-            >
-              Katalog produk
-            </Link>
-          </nav>
-
-          <p className="text-xs font-medium text-muted-foreground">
-            Penjual:{" "}
-            <span className="font-semibold text-foreground">{sellerName}</span>
-          </p>
-        </div>
-      </header>
-
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto max-w-6xl space-y-6 px-4 py-6 outline-none sm:px-6 sm:py-8"
-      >
-        <section aria-labelledby="review-page-heading" className="space-y-2">
+      <section aria-labelledby="review-page-heading" className="space-y-2">
           <h1
             id="review-page-heading"
             className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
@@ -522,8 +479,8 @@ export function ReviewWorkspace({
                 {summary.ordersTotal}
               </p>
               <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                {summary.ordersIncluded} disertakan,{" "}
-                {summary.ordersExcludedDuplicates} dikecualikan
+                {summary.ordersIncluded} disertakan, {summary.ordersExcluded}{" "}
+                dikecualikan
               </p>
             </button>
 
@@ -778,10 +735,10 @@ export function ReviewWorkspace({
                 </p>
                 <div className="mt-4">
                   <Link
-                    href="/dashboard"
+                    href={`/po/${poId}`}
                     className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
                   >
-                    Kembali ke dasbor
+                    Kembali ke Detail PO
                   </Link>
                 </div>
               </div>
@@ -841,7 +798,7 @@ export function ReviewWorkspace({
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
                   {activeTab === "needs_review"
-                    ? "Seluruh item pada batch ini sudah memiliki produk terkonfirmasi dan jumlah lengkap."
+                    ? "Seluruh pesanan yang disertakan sudah memiliki nama pelanggan, produk aktif, dan jumlah lengkap."
                     : activeTab === "duplicate"
                       ? "Tidak ada pesan ganda yang terdeteksi pada impor chat ini."
                       : "Coba periksa tab Diabaikan untuk melihat baris chat yang tersaring."}
@@ -875,7 +832,7 @@ export function ReviewWorkspace({
                     onQtyChange={handleQtyChange}
                     onRemoveItem={handleRemoveItem}
                     onAddItem={handleAddItem}
-                    onToggleDuplicate={handleToggleDuplicate}
+                    onToggleInclude={handleToggleInclude}
                     onUnmergeOrder={handleUnmergeOrder}
                     onSaveAlias={handleSaveAlias}
                   />
@@ -913,7 +870,9 @@ export function ReviewWorkspace({
                     className="text-base font-bold text-foreground tabular-nums"
                   >
                     {approvalReadiness.canApprove
-                      ? `Siap disimpan (${approvalReadiness.includedOrdersCount} pesanan disertakan)`
+                      ? summary.ordersExcluded > 0
+                        ? `Siap disimpan (${approvalReadiness.includedOrdersCount} disertakan, ${summary.ordersExcluded} dikecualikan)`
+                        : `Siap disimpan (${approvalReadiness.includedOrdersCount} pesanan disertakan)`
                       : `Belum siap disetujui: ${approvalReadiness.blockers.length} syarat belum lengkap`}
                   </h2>
                 </div>
@@ -1029,7 +988,6 @@ export function ReviewWorkspace({
             ) : null}
           </section>
         ) : null}
-      </main>
     </div>
   );
 }

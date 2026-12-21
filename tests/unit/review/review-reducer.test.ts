@@ -445,6 +445,132 @@ describe("evaluateApprovalReadiness (aturan tombol Setujui PRD 7.6)", () => {
     expect(readiness.canApprove).toBe(false);
     expect(readiness.includedOrdersCount).toBe(0);
   });
+
+  it("mengecualikan pesanan no_items membuat canApprove true dan tidak memasukkannya ke payload, lalu menyertakan kembali mengembalikan pemblokir", () => {
+    let state = createInitialReviewState(sample);
+
+    // Perbaiki m3, m4, m5, m6; biarkan m8 tetap tanpa nama dan tanpa item (no_items)
+    state = reviewReducer(state, {
+      type: "SET_ITEM_PRODUCT",
+      tempId: "m3",
+      itemId: state.orders.find((o) => o.temp_id === "m3")!.items[0].id,
+      productId: 7,
+      productName: "Pisang Bakar Coklat",
+    });
+    state = reviewReducer(state, {
+      type: "SET_ITEM_PRODUCT",
+      tempId: "m4",
+      itemId: state.orders.find((o) => o.temp_id === "m4")!.items[0].id,
+      productId: 5,
+      productName: "Risol Mayo",
+    });
+    state = reviewReducer(state, {
+      type: "SET_ITEM_QTY",
+      tempId: "m5",
+      itemId: state.orders.find((o) => o.temp_id === "m5")!.items[0].id,
+      qtyInput: "2",
+    });
+    state = reviewReducer(state, {
+      type: "SET_ITEM_QTY",
+      tempId: "m6",
+      itemId: state.orders.find((o) => o.temp_id === "m6")!.items[0].id,
+      qtyInput: "1",
+    });
+
+    // Sebelum m8 dikecualikan, m8 masih memblokir persetujuan
+    const beforeExclude = evaluateApprovalReadiness(state.orders, catalogMap);
+    expect(beforeExclude.canApprove).toBe(false);
+    expect(beforeExclude.blockers.every((b) => b.orderTempId === "m8")).toBe(
+      true,
+    );
+
+    const summaryBeforeExclude = computeEditableSummary(state);
+
+    // Kecualikan m8 (pesanan non-duplikat)
+    const excluded = reviewReducer(state, {
+      type: "TOGGLE_ORDER_INCLUDE",
+      tempId: "m8",
+    });
+    const m8Excluded = excluded.orders.find((o) => o.temp_id === "m8")!;
+    expect(m8Excluded.included).toBe(false);
+
+    const afterExclude = evaluateApprovalReadiness(excluded.orders, catalogMap);
+    expect(afterExclude.canApprove).toBe(true);
+    expect(afterExclude.includedOrdersCount).toBe(8);
+    expect(afterExclude.blockers).toHaveLength(0);
+
+    const payload = buildApprovedOrdersPayload(excluded.orders);
+    expect(payload).toHaveLength(8);
+    const payloadHashes = new Set(payload.flatMap((o) => o.messageHashes));
+    expect(payloadHashes.has(m8Excluded.message_hashes[0])).toBe(false);
+
+    const summary = computeEditableSummary(excluded);
+    expect(summary.ordersIncluded).toBe(8);
+    expect(summary.ordersExcluded).toBe(2);
+    expect(summary.ordersExcludedManual).toBe(1);
+    expect(summary.ordersExcludedDuplicates).toBe(1);
+    expect(summary.ordersNeedsReview).toBe(
+      summaryBeforeExclude.ordersNeedsReview - 1,
+    );
+
+    // Sertakan kembali m8 mengembalikan pemblokir
+    const reincluded = reviewReducer(excluded, {
+      type: "TOGGLE_ORDER_INCLUDE",
+      tempId: "m8",
+    });
+    expect(reincluded.orders.find((o) => o.temp_id === "m8")!.included).toBe(
+      true,
+    );
+    const afterReinclude = evaluateApprovalReadiness(
+      reincluded.orders,
+      catalogMap,
+    );
+    expect(afterReinclude.canApprove).toBe(false);
+    expect(afterReinclude.blockers.some((b) => b.orderTempId === "m8")).toBe(
+      true,
+    );
+  });
+
+  it("pesanan non-duplikat yang dikecualikan tidak ikut grup penggabungan customer_key", () => {
+    const base = createInitialReviewState(sample);
+    const renamed = reviewReducer(base, {
+      type: "SET_CUSTOMER_NAME",
+      tempId: "m2",
+      name: "Rina",
+    });
+    expect(findMergeableCustomerGroups(renamed.orders)).toHaveLength(1);
+
+    const summaryBefore = computeEditableSummary(renamed);
+    const excluded = reviewReducer(renamed, {
+      type: "TOGGLE_ORDER_INCLUDE",
+      tempId: "m2",
+    });
+    expect(excluded.orders.find((o) => o.temp_id === "m2")!.included).toBe(
+      false,
+    );
+    expect(findMergeableCustomerGroups(excluded.orders)).toHaveLength(0);
+    expect(computeEditableSummary(excluded).itemsNeedsReview).toBe(
+      summaryBefore.itemsNeedsReview - 1,
+    );
+
+    const reincluded = reviewReducer(excluded, {
+      type: "TOGGLE_ORDER_INCLUDE",
+      tempId: "m2",
+    });
+    expect(findMergeableCustomerGroups(reincluded.orders)).toHaveLength(1);
+  });
+
+  it("TOGGLE_ORDER_INCLUDE juga berfungsi untuk pesanan duplikat", () => {
+    const initial = createInitialReviewState(sample);
+    const included = reviewReducer(initial, {
+      type: "TOGGLE_ORDER_INCLUDE",
+      tempId: "m7",
+    });
+    expect(included.orders.find((o) => o.temp_id === "m7")!.included).toBe(
+      true,
+    );
+    expect(computeEditableSummary(included).ordersExcluded).toBe(0);
+  });
 });
 
 describe("alur simpan alias dan kecocokan parsing berikutnya (FR-43)", () => {

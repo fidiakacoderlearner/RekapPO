@@ -28,7 +28,7 @@ export default function ReviewBatchError({
       : null;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10 text-foreground sm:px-6">
+    <div className="mx-auto flex max-w-5xl items-center justify-center px-4 py-12 text-foreground sm:px-6 sm:py-16">
       <div
         role="alert"
         className="w-full max-w-lg rounded-xl border border-[#DC2626] bg-card p-6 sm:p-8"
@@ -74,6 +74,6 @@ export default function ReviewBatchError({
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
