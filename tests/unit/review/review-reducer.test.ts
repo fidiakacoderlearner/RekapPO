@@ -11,6 +11,7 @@ import {
   reviewCatalogSchema,
 } from "@/components/po/review-helpers";
 import {
+  buildApprovedOrdersPayload,
   computeEditableSummary,
   createInitialReviewState,
   evaluateApprovalReadiness,
@@ -406,6 +407,13 @@ describe("evaluateApprovalReadiness (aturan tombol Setujui PRD 7.6)", () => {
     const readiness = evaluateApprovalReadiness(state.orders, catalogMap);
     expect(readiness.canApprove).toBe(true);
     expect(readiness.blockers).toHaveLength(0);
+
+    const payload = buildApprovedOrdersPayload(state.orders);
+    expect(payload).toHaveLength(9);
+    expect(payload.every((o) => o.customerName.length > 0)).toBe(true);
+    expect(payload.every((o) => o.items.length >= 1)).toBe(true);
+    // Tidak menyertakan harga dari klien (server mengambil dari DB)
+    expect("unitPriceSnapshot" in payload[0].items[0]).toBe(false);
   });
 
   it("menolak persetujuan bila produk terpilih tidak lagi ada di katalog aktif", () => {

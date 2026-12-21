@@ -1,9 +1,17 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, CheckCircle2, Info, Merge } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Info,
+  Merge,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
-import { useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { ParsedJson } from "@/lib/domain/parser/schema";
+import type { ApprovedOrderInput } from "@/lib/services/orders";
 import { IgnoredReasonBadge } from "./review-badges";
 import {
   type ReviewProductOption,
@@ -14,6 +22,7 @@ import {
 import { type AliasRowState, ReviewOrderCard } from "./review-order-card";
 import {
   type SaveAliasActionResult,
+  buildApprovedOrdersPayload,
   computeEditableSummary,
   createInitialReviewState,
   evaluateApprovalReadiness,
@@ -23,6 +32,12 @@ import {
 } from "./review-reducer";
 
 export type BatchStatus = "staged" | "approved" | "discarded";
+
+type BatchActionFailure = {
+  ok: false;
+  code: string;
+  message: string;
+};
 
 type ReviewWorkspaceProps = {
   poId: number;
@@ -37,6 +52,15 @@ type ReviewWorkspaceProps = {
     productId: number;
     aliasText: string;
   }) => Promise<SaveAliasActionResult>;
+  onApproveImport: (input: {
+    poId: number;
+    batchId: number;
+    orders: ApprovedOrderInput[];
+  }) => Promise<BatchActionFailure | void>;
+  onDiscardImport: (input: {
+    poId: number;
+    batchId: number;
+  }) => Promise<BatchActionFailure | void>;
 };
 
 const TAB_ORDER: readonly ReviewTabId[] = [
@@ -45,6 +69,16 @@ const TAB_ORDER: readonly ReviewTabId[] = [
   "duplicate",
   "ignored",
 ];
+
+function isNextRedirectError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    typeof (error as { digest?: unknown }).digest === "string" &&
+    (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+  );
+}
 
 export function ReviewWorkspace({
   poId,
@@ -56,6 +90,8 @@ export function ReviewWorkspace({
   data,
   catalog,
   onSaveAlias,
+  onApproveImport,
+  onDiscardImport,
 }: ReviewWorkspaceProps) {
   const readOnly = batchStatus !== "staged";
   const [state, dispatch] = useReducer(
@@ -68,6 +104,11 @@ export function ReviewWorkspace({
   const [aliasFeedbackByItemId, setAliasFeedbackByItemId] = useState<
     Record<string, AliasRowState>
   >({});
+  const [submitMode, setSubmitMode] = useState<
+    "idle" | "approving" | "discarding"
+  >("idle");
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
 
   const tabRefs = useRef<Record<ReviewTabId, HTMLButtonElement | null>>({
     all: null,
@@ -75,6 +116,21 @@ export function ReviewWorkspace({
     duplicate: null,
     ignored: null,
   });
+  const discardTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!confirmDiscardOpen) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setConfirmDiscardOpen(false);
+        discardTriggerRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [confirmDiscardOpen]);
 
   const catalogMap = useMemo(() => buildCatalogMap(catalog), [catalog]);
   const summary = useMemo(() => computeEditableSummary(state), [state]);
@@ -94,6 +150,7 @@ export function ReviewWorkspace({
     [state.orders, catalogMap],
   );
   const approvedAtWib = formatSentAtWib(approvedAtIso);
+  const isSubmitting = submitMode !== "idle";
 
   const tabs: { id: ReviewTabId; label: string; count: number }[] = [
     { id: "all", label: "Semua", count: summary.ordersTotal },
@@ -142,6 +199,7 @@ export function ReviewWorkspace({
   };
 
   const handleCustomerNameChange = (tempId: string, name: string) => {
+    setSubmitError(null);
     dispatch({ type: "SET_CUSTOMER_NAME", tempId, name });
   };
 
@@ -150,6 +208,7 @@ export function ReviewWorkspace({
     itemId: string,
     productId: number | null,
   ) => {
+    setSubmitError(null);
     const product = productId !== null ? catalogMap.get(productId) : null;
     dispatch({
       type: "SET_ITEM_PRODUCT",
@@ -158,7 +217,6 @@ export function ReviewWorkspace({
       productId: product ? product.id : null,
       productName: product ? product.name : null,
     });
-    // Bersihkan status alias lama untuk baris ini agar penjual bisa menyimpan alias produk baru.
     setAliasFeedbackByItemId((prev) => {
       if (!(itemId in prev)) {
         return prev;
@@ -177,20 +235,24 @@ export function ReviewWorkspace({
     itemId: string,
     qtyInput: string,
   ) => {
+    setSubmitError(null);
     dispatch({ type: "SET_ITEM_QTY", tempId, itemId, qtyInput });
   };
 
   const handleRemoveItem = (tempId: string, itemId: string) => {
+    setSubmitError(null);
     dispatch({ type: "REMOVE_ITEM", tempId, itemId });
     setAnnouncement("Satu baris item dihapus dari pesanan.");
   };
 
   const handleAddItem = (tempId: string) => {
+    setSubmitError(null);
     dispatch({ type: "ADD_MANUAL_ITEM", tempId });
     setAnnouncement("Satu baris item manual ditambahkan.");
   };
 
   const handleToggleDuplicate = (tempId: string, customerLabel: string) => {
+    setSubmitError(null);
     const target = state.orders.find((order) => order.temp_id === tempId);
     dispatch({ type: "TOGGLE_DUPLICATE_INCLUDE", tempId });
     if (target) {
@@ -203,6 +265,7 @@ export function ReviewWorkspace({
   };
 
   const handleMergeGroup = (customerKey: string, displayName: string) => {
+    setSubmitError(null);
     dispatch({ type: "MERGE_CUSTOMER_ORDERS", customerKey });
     setAnnouncement(
       `Pesanan atas nama ${displayName} berhasil digabung. Jumlah produk sama telah dijumlahkan.`,
@@ -210,6 +273,7 @@ export function ReviewWorkspace({
   };
 
   const handleUnmergeOrder = (tempId: string, customerLabel: string) => {
+    setSubmitError(null);
     dispatch({ type: "UNMERGE_ORDER", tempId });
     setAnnouncement(
       `Penggabungan pesanan ${customerLabel} dibatalkan dan dikembalikan seperti semula.`,
@@ -254,6 +318,63 @@ export function ReviewWorkspace({
     }
   };
 
+  const handleApprove = async () => {
+    if (!approvalReadiness.canApprove || isSubmitting) {
+      return;
+    }
+    setSubmitError(null);
+    setConfirmDiscardOpen(false);
+    setSubmitMode("approving");
+    setAnnouncement("Sedang menyimpan pesanan ke sesi PO…");
+
+    try {
+      const payload = buildApprovedOrdersPayload(state.orders);
+      const result = await onApproveImport({ poId, batchId, orders: payload });
+      if (result && !result.ok) {
+        setSubmitError(result.message);
+        setAnnouncement(result.message);
+        setSubmitMode("idle");
+      }
+    } catch (error) {
+      if (isNextRedirectError(error)) {
+        throw error;
+      }
+      const fallback =
+        "Terjadi gangguan saat menyimpan pesanan. Editan Anda tetap aman, silakan coba lagi.";
+      setSubmitError(fallback);
+      setAnnouncement(fallback);
+      setSubmitMode("idle");
+    }
+  };
+
+  const handleConfirmDiscard = async () => {
+    if (isSubmitting) {
+      return;
+    }
+    setSubmitError(null);
+    setSubmitMode("discarding");
+    setAnnouncement("Sedang membuang batch impor…");
+
+    try {
+      const result = await onDiscardImport({ poId, batchId });
+      if (result && !result.ok) {
+        setSubmitError(result.message);
+        setAnnouncement(result.message);
+        setSubmitMode("idle");
+        setConfirmDiscardOpen(false);
+      }
+    } catch (error) {
+      if (isNextRedirectError(error)) {
+        throw error;
+      }
+      const fallback = "Gagal membuang batch impor. Silakan coba lagi.";
+      setSubmitError(fallback);
+      setAnnouncement(fallback);
+      setSubmitMode("idle");
+      setConfirmDiscardOpen(false);
+    }
+  };
+
   const isBatchCompletelyEmpty =
     state.orders.length === 0 && state.ignored.length === 0;
 
@@ -278,6 +399,18 @@ export function ReviewWorkspace({
             >
               <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Kembali ke dasbor</span>
+            </Link>
+            <Link
+              href={`/po/${poId}/production`}
+              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
+            >
+              Rekap produksi
+            </Link>
+            <Link
+              href={`/po/${poId}/billing`}
+              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
+            >
+              Tagihan
             </Link>
             <Link
               href="/products"
@@ -311,7 +444,7 @@ export function ReviewWorkspace({
             , Batch #{batchId}.{" "}
             {readOnly
               ? "Batch ini sudah selesai diproses sehingga ditampilkan dalam mode baca-saja."
-              : "Periksa dan koreksi hasil parsing sebelum menyetujui pesanan. Perubahan di halaman ini belum tersimpan ke tabel pesanan."}
+              : "Periksa dan koreksi hasil parsing sebelum menyetujui pesanan. Tidak ada pesanan yang tersimpan sebelum Anda menekan tombol Setujui."}
           </p>
         </section>
 
@@ -780,35 +913,99 @@ export function ReviewWorkspace({
                     className="text-base font-bold text-foreground tabular-nums"
                   >
                     {approvalReadiness.canApprove
-                      ? `Syarat persetujuan terpenuhi (${approvalReadiness.includedOrdersCount} pesanan disertakan)`
+                      ? `Siap disimpan (${approvalReadiness.includedOrdersCount} pesanan disertakan)`
                       : `Belum siap disetujui: ${approvalReadiness.blockers.length} syarat belum lengkap`}
                   </h2>
                 </div>
 
                 <p
-                  id="approve-c1-description"
+                  id="approve-status-description"
                   className="text-sm text-muted-foreground"
                 >
                   {approvalReadiness.canApprove
-                    ? "Semua pesanan disertakan sudah memiliki nama pelanggan, minimal 1 item, produk aktif, dan jumlah 1 sampai 999. Penyimpanan permanen ke tabel pesanan (approveImport) diaktifkan pada tahap C2."
-                    : "Lengkapi seluruh poin di bawah sebelum pesanan dapat disetujui. Penyimpanan permanen ke tabel pesanan diaktifkan pada tahap C2."}
+                    ? "Semua pesanan disertakan memenuhi syarat. Harga snapshot diambil otomatis dari katalog aktif di server dan teks chat mentah akan dikosongkan setelah disetujui."
+                    : "Lengkapi seluruh syarat di bawah agar tombol Setujui & Simpan Pesanan aktif."}
                 </p>
               </div>
 
-              <div className="shrink-0">
-                {/* TODO(C2): hubungkan tombol Setujui ke approveImportAction setelah layanan approveImport dan validasi server penuh aktif. */}
+              <div className="flex flex-col gap-2.5 sm:flex-row md:shrink-0">
+                <button
+                  ref={discardTriggerRef}
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => {
+                    setSubmitError(null);
+                    setConfirmDiscardOpen((open) => !open);
+                  }}
+                  aria-expanded={confirmDiscardOpen}
+                  className="inline-flex min-h-[44px] w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-lg border border-[#DC2626] bg-[#FEF2F2] px-4 py-2.5 text-sm font-semibold text-[#991B1B] hover:bg-[#FEE2E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none sm:w-auto"
+                >
+                  <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Buang Batch</span>
+                </button>
+
                 <button
                   type="button"
-                  disabled
-                  aria-describedby="approve-c1-description"
-                  className="min-h-[44px] w-full rounded-lg border border-[#64748B] bg-muted px-5 py-2.5 text-sm font-semibold text-[#475569] disabled:cursor-not-allowed md:w-auto"
+                  disabled={!approvalReadiness.canApprove || isSubmitting}
+                  onClick={handleApprove}
+                  aria-describedby="approve-status-description"
+                  className={`min-h-[44px] w-full touch-manipulation rounded-lg px-5 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none sm:w-auto ${
+                    approvalReadiness.canApprove && !isSubmitting
+                      ? "cursor-pointer bg-[#0F766E] text-white hover:bg-[#115E59] active:bg-[#134E4A]"
+                      : "border border-[#64748B] bg-muted text-[#475569] disabled:cursor-not-allowed"
+                  }`}
                 >
-                  {approvalReadiness.canApprove
-                    ? "Setujui pesanan (aktif di C2)"
-                    : "Setujui pesanan (belum lengkap)"}
+                  {submitMode === "approving"
+                    ? "Menyimpan pesanan…"
+                    : "Setujui & Simpan Pesanan"}
                 </button>
               </div>
             </div>
+
+            {confirmDiscardOpen ? (
+              <div
+                role="region"
+                aria-label="Konfirmasi buang batch"
+                className="flex flex-col gap-3 rounded-lg border border-[#DC2626] bg-[#FEF2F2] p-4 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <p className="text-sm text-[#991B1B]">
+                  Yakin ingin membuang batch impor ini? Teks chat mentah akan
+                  dikosongkan dan batch tidak bisa disetujui lagi.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={handleConfirmDiscard}
+                    className="min-h-[44px] cursor-pointer touch-manipulation rounded-lg bg-[#DC2626] px-4 py-2 text-sm font-semibold text-white hover:bg-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 disabled:cursor-not-allowed"
+                  >
+                    {submitMode === "discarding"
+                      ? "Membuang batch…"
+                      : "Ya, buang batch"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => {
+                      setConfirmDiscardOpen(false);
+                      discardTriggerRef.current?.focus();
+                    }}
+                    className="min-h-[44px] cursor-pointer touch-manipulation rounded-lg border border-[#64748B] bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 disabled:cursor-not-allowed"
+                  >
+                    Batal
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            {submitError ? (
+              <p
+                role="alert"
+                className="rounded-lg border border-[#DC2626] bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#991B1B]"
+              >
+                {submitError}
+              </p>
+            ) : null}
 
             {!approvalReadiness.canApprove ? (
               <div className="border-t border-border pt-3">

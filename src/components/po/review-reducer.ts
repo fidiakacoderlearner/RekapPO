@@ -13,6 +13,7 @@ import type {
   ReviewSummary,
   ReviewTabId,
 } from "./review-helpers";
+import type { ApprovedOrderInput } from "@/lib/services/orders";
 
 export type EditableItem = {
   id: string;
@@ -732,4 +733,26 @@ export function evaluateApprovalReadiness(
     includedOrdersCount: includedOrders.length,
     blockers,
   };
+}
+
+export function buildApprovedOrdersPayload(
+  orders: readonly EditableOrder[],
+): ApprovedOrderInput[] {
+  return orders
+    .filter((order) => order.included)
+    .map((order) => ({
+      customerName: order.customer_name.trim(),
+      customerPhone: order.customer_phone,
+      notes: order.notes,
+      messageHashes: order.message_hashes,
+      items: order.items
+        .filter((item) => item.product_id !== null && item.qty !== null)
+        .map((item) => ({
+          productId: item.product_id!,
+          rawText: item.raw_text,
+          qty: item.qty!,
+          matchConfidence: item.confidence,
+          needsReview: item.needs_review,
+        })),
+    }));
 }

@@ -9,7 +9,11 @@ import { getPoSession } from "@/lib/data/po-sessions";
 import { listProducts } from "@/lib/data/products";
 import { db } from "@/lib/db";
 import { parsedJsonSchema } from "@/lib/domain/parser/schema";
-import { saveAliasAction } from "./actions";
+import {
+  approveImportAction,
+  discardImportAction,
+  saveAliasAction,
+} from "./actions";
 
 export const metadata: Metadata = {
   title: "Review Pesanan | RekapPO",
@@ -77,6 +81,8 @@ export default async function PoReviewBatchPage({
       data={parsedData}
       catalog={activeProducts}
       onSaveAlias={saveAliasAction}
+      onApproveImport={approveImportAction}
+      onDiscardImport={discardImportAction}
     />
   );
 }
