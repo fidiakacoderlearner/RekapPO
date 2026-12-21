@@ -241,3 +241,124 @@ describe("parseChat — metadata, hash, dan duplikat", () => {
     );
   });
 });
+
+describe("parseChat — dampak matchProduct ke hasil item", () => {
+  it("fuzzy sedang: item ditandai perlu dicek dengan product_id terisi", () => {
+    const parsed = parseChat(
+      "12/06/2026, 10:00 - Rina: 2 browniez",
+      makeContext(),
+    );
+    const item = parsed.orders[0].items[0];
+
+    expect(item).toMatchObject({
+      qty: 2,
+      name_text: "browniez",
+      product_id: 1,
+      product_name: "Brownies Coklat",
+      confidence: "sedang",
+      needs_review: true,
+      reason: "fuzzy_match",
+    });
+    expect(parsed.orders[0].flags).toContain("needs_review");
+    expect(parsed.stats.items_sedang).toBe(1);
+    expect(parsed.stats.items_tinggi).toBe(0);
+  });
+
+  it("urutan token: 'coklat brownies' tetap cocok ke Brownies Coklat", () => {
+    const order = firstOrder("12/06/2026, 10:01 - Budi: 2 coklat brownies");
+
+    expect(order.items[0]).toMatchObject({
+      qty: 2,
+      name_text: "coklat brownies",
+      product_id: 1,
+      confidence: "sedang",
+      needs_review: true,
+      reason: "fuzzy_match",
+    });
+  });
+
+  it("rendah: product_id null, hanya suggestions yang diisi", () => {
+    const parsed = parseChat(
+      "12/06/2026, 10:02 - Sari: 2 brownis cok",
+      makeContext(),
+    );
+    const item = parsed.orders[0].items[0];
+
+    expect(item).toMatchObject({
+      qty: 2,
+      name_text: "brownis cok",
+      product_id: null,
+      product_name: null,
+      confidence: "rendah",
+      needs_review: true,
+      reason: "low_similarity",
+    });
+    expect(item.suggestions.length).toBeGreaterThan(0);
+    expect(parsed.stats.items_rendah).toBe(1);
+  });
+
+  it("tidak dikenali: product_id null dan tidak ada saran", () => {
+    const parsed = parseChat(
+      "12/06/2026, 10:03 - Dedi: 2 nasi goreng spesial",
+      makeContext(),
+    );
+    const item = parsed.orders[0].items[0];
+
+    expect(item).toMatchObject({
+      qty: 2,
+      product_id: null,
+      confidence: "tidak_dikenali",
+      needs_review: true,
+      reason: "no_match",
+    });
+    expect(parsed.stats.items_tidak_dikenali).toBe(1);
+  });
+
+  it("tie-break: dua produk dekat diturunkan ke rendah lewat parser", () => {
+    const tieCatalog: CatalogProduct[] = [
+      { id: 10, name: "Kue Sus", aliases: [] },
+      { id: 11, name: "Kue Sos", aliases: [] },
+    ];
+    const parsed = parseChat(
+      "12/06/2026, 10:04 - Eka: 2 kue sis",
+      makeContext({ catalog: tieCatalog }),
+    );
+    const item = parsed.orders[0].items[0];
+
+    expect(item).toMatchObject({
+      qty: 2,
+      product_id: null,
+      confidence: "rendah",
+      needs_review: true,
+      reason: "low_similarity",
+    });
+    expect(item.suggestions.length).toBeGreaterThanOrEqual(2);
+    expect(item.suggestions[0].product_id).toBe(10);
+  });
+
+  it("item tanpa jumlah yang cocok persis tetap berada di jalur qty_missing", () => {
+    const parsed = parseChat(
+      "12/06/2026, 10:05 - Hana: risol mayo",
+      makeContext(),
+    );
+    const item = parsed.orders[0].items[0];
+
+    expect(item).toMatchObject({
+      qty: null,
+      product_id: 5,
+      confidence: "tinggi",
+      needs_review: true,
+      reason: "qty_missing",
+    });
+  });
+
+  it("determinisme terjaga dengan matcher penuh", () => {
+    const raw = [
+      "12/06/2026, 10:10 - Rina: 2 browniez, 3 kue sis, 1 nasi goreng spesial",
+    ].join("\n");
+
+    expect(parseChat(raw, makeContext())).toEqual(
+      parseChat(raw, makeContext()),
+    );
+  });
+});
