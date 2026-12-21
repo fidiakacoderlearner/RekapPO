@@ -1,7 +1,9 @@
 import {
+  Ban,
   CheckCircle2,
   Merge,
   Plus,
+  RotateCcw,
   Tag,
   Trash2,
   Undo2,
@@ -46,7 +48,7 @@ type ReviewOrderCardProps = {
   onQtyChange: (tempId: string, itemId: string, qtyInput: string) => void;
   onRemoveItem: (tempId: string, itemId: string) => void;
   onAddItem: (tempId: string) => void;
-  onToggleDuplicate: (tempId: string, customerLabel: string) => void;
+  onToggleInclude: (tempId: string, customerLabel: string) => void;
   onUnmergeOrder: (tempId: string, customerLabel: string) => void;
   onSaveAlias: (itemId: string, productId: number, aliasText: string) => void;
 };
@@ -62,11 +64,12 @@ export function ReviewOrderCard({
   onQtyChange,
   onRemoveItem,
   onAddItem,
-  onToggleDuplicate,
+  onToggleInclude,
   onUnmergeOrder,
   onSaveAlias,
 }: ReviewOrderCardProps) {
-  const isExcludedDuplicate = order.is_duplicate && !order.included;
+  const isExcluded = !order.included;
+  const isExcludedManual = !order.is_duplicate && isExcluded;
   const needsCheck = editableOrderNeedsReview(order);
   const sentAtWib = formatSentAtWib(order.sent_at);
   const pricing = calculateOrderTotal(order, catalogMap);
@@ -77,7 +80,7 @@ export function ReviewOrderCard({
   const nameErrorId = `customer-name-error-${order.temp_id}`;
   const isNameMissing = trimmedName.length === 0;
 
-  const cardTone = isExcludedDuplicate
+  const cardTone = isExcluded
     ? "border-[#64748B] bg-[#E8F1F4]/60"
     : order.mergedFrom !== null || (order.is_duplicate && order.included)
       ? "border-2 border-[#0D9488] bg-card"
@@ -85,17 +88,19 @@ export function ReviewOrderCard({
         ? "border-[#EA580C]/70 bg-card"
         : "border-border bg-card";
 
-  // Flag duplicate ditangani tombol status khusus, dan needs_review tampil pada baris item.
-  const visibleFlags = order.flags.filter(
-    (flag) => flag !== "duplicate" && flag !== "needs_review",
-  );
+  // Flag duplicate ditangani tombol status khusus, dan saat dikecualikan peringatan pemblokir disembunyikan.
+  const visibleFlags = isExcluded
+    ? []
+    : order.flags.filter(
+        (flag) => flag !== "duplicate" && flag !== "needs_review",
+      );
 
   return (
     <article
       aria-labelledby={headingId}
       className={`overflow-hidden rounded-xl border ${cardTone}`}
     >
-      <header className="space-y-3 border-b border-border px-4 py-3.5 sm:px-5 sm:py-4">
+      <div className="space-y-3 border-b border-border px-4 py-3.5 sm:px-5 sm:py-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -125,6 +130,11 @@ export function ReviewOrderCard({
                     ? "Duplikat: disertakan"
                     : "Duplikat: dikecualikan bawaan"}
                 </span>
+              ) : isExcludedManual ? (
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#64748B] bg-card px-2 py-0.5 text-xs font-semibold text-[#134E4A]">
+                  <Ban className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Dikecualikan dari batch</span>
+                </span>
               ) : null}
 
               {visibleFlags.map((flag) => (
@@ -150,7 +160,11 @@ export function ReviewOrderCard({
               <p className="text-xs font-medium text-muted-foreground">
                 Estimasi subtotal
               </p>
-              {order.items.length === 0 ? (
+              {isExcluded ? (
+                <p className="text-sm font-semibold text-muted-foreground">
+                  Dikecualikan
+                </p>
+              ) : order.items.length === 0 ? (
                 <p className="text-sm font-semibold text-[#991B1B]">
                   Tidak ada item
                 </p>
@@ -172,31 +186,66 @@ export function ReviewOrderCard({
               )}
             </div>
 
-            {!readOnly && order.is_duplicate ? (
-              <button
-                type="button"
-                aria-pressed={order.included}
-                onClick={() => onToggleDuplicate(order.temp_id, customerLabel)}
-                className={`min-h-[44px] cursor-pointer touch-manipulation rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none ${
-                  order.included
-                    ? "border-2 border-[#0D9488] bg-card text-[#134E4A] hover:bg-[#F0FDFA] active:bg-[#CCFBF1]"
-                    : "bg-[#0F766E] text-white hover:bg-[#115E59] active:bg-[#134E4A]"
-                }`}
-              >
-                {order.included ? "Kecualikan duplikat" : "Sertakan pesanan"}
-              </button>
-            ) : null}
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {!readOnly && order.is_duplicate ? (
+                <button
+                  type="button"
+                  aria-pressed={order.included}
+                  onClick={() => onToggleInclude(order.temp_id, customerLabel)}
+                  className={`min-h-[44px] cursor-pointer touch-manipulation rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none ${
+                    order.included
+                      ? "border-2 border-[#0D9488] bg-card text-[#134E4A] hover:bg-[#F0FDFA] active:bg-[#CCFBF1]"
+                      : "bg-[#0F766E] text-white hover:bg-[#115E59] active:bg-[#134E4A]"
+                  }`}
+                >
+                  {order.included ? "Kecualikan duplikat" : "Sertakan pesanan"}
+                </button>
+              ) : null}
 
-            {!readOnly && order.mergedFrom !== null ? (
-              <button
-                type="button"
-                onClick={() => onUnmergeOrder(order.temp_id, customerLabel)}
-                className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-2 rounded-lg border-2 border-[#0D9488] bg-card px-4 py-2 text-sm font-semibold text-[#134E4A] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-              >
-                <Undo2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Batalkan penggabungan</span>
-              </button>
-            ) : null}
+              {!readOnly && !order.is_duplicate ? (
+                <button
+                  type="button"
+                  aria-pressed={!order.included}
+                  aria-label={
+                    order.included
+                      ? `Kecualikan pesanan ${customerLabel}`
+                      : `Sertakan kembali pesanan ${customerLabel}`
+                  }
+                  onClick={() => onToggleInclude(order.temp_id, customerLabel)}
+                  className={`inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none ${
+                    order.included
+                      ? "border border-[#64748B] bg-card text-foreground hover:border-[#DC2626] hover:bg-[#FEF2F2] hover:text-[#991B1B]"
+                      : "bg-[#0F766E] text-white hover:bg-[#115E59] active:bg-[#134E4A]"
+                  }`}
+                >
+                  {order.included ? (
+                    <>
+                      <Ban className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Kecualikan pesanan</span>
+                    </>
+                  ) : (
+                    <>
+                      <RotateCcw
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>Sertakan kembali</span>
+                    </>
+                  )}
+                </button>
+              ) : null}
+
+              {!readOnly && order.mergedFrom !== null ? (
+                <button
+                  type="button"
+                  onClick={() => onUnmergeOrder(order.temp_id, customerLabel)}
+                  className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-2 rounded-lg border-2 border-[#0D9488] bg-card px-4 py-2 text-sm font-semibold text-[#134E4A] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
+                >
+                  <Undo2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Batalkan penggabungan</span>
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
 
@@ -239,7 +288,21 @@ export function ReviewOrderCard({
             ) : null}
           </div>
         ) : null}
-      </header>
+      </div>
+
+      {isExcludedManual ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 border-b border-border bg-muted px-4 py-2.5 text-xs font-medium text-[#134E4A] sm:px-5"
+        >
+          <Ban className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p>
+            Pesanan ini dikecualikan dari batch dan tidak akan disimpan saat
+            Anda menekan Setujui. Gunakan tombol Sertakan kembali bila berubah
+            pikiran.
+          </p>
+        </div>
+      ) : null}
 
       {order.payment_hint ? <PaymentHintStrip /> : null}
 
@@ -254,9 +317,11 @@ export function ReviewOrderCard({
 
       {order.items.length === 0 ? (
         <div className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
-          {readOnly
-            ? "Tidak ada baris produk yang tercatat pada pesanan ini."
-            : "Belum ada baris produk pada pesanan ini. Gunakan tombol Tambah item manual di bawah untuk melengkapi pesanan."}
+          {isExcluded
+            ? "Pesanan ini dikecualikan dari batch. Klik Sertakan kembali jika Anda ingin melengkapi item dan menyimpannya."
+            : readOnly
+              ? "Tidak ada baris produk yang tercatat pada pesanan ini."
+              : "Belum ada baris produk pada pesanan ini. Gunakan tombol Tambah item manual di bawah, atau klik Kecualikan pesanan bila pesan ini bukan pesanan."}
         </div>
       ) : (
         <div>
@@ -280,8 +345,8 @@ export function ReviewOrderCard({
                 item.product_id !== null && !catalogMap.has(item.product_id);
               const isQtyInvalid = item.qty === null;
               const highlightRow =
-                (item.needs_review || isInactiveOriginal || isQtyInvalid) &&
-                !isExcludedDuplicate;
+                !isExcluded &&
+                (item.needs_review || isInactiveOriginal || isQtyInvalid);
               const isHighWithMissingQty =
                 item.confidence === "tinggi" && item.qty === null;
 
@@ -393,9 +458,9 @@ export function ReviewOrderCard({
                                   rawVal ? Number(rawVal) : null,
                                 );
                               }}
-                              aria-invalid={!hasActiveProduct}
+                              aria-invalid={!isExcluded && !hasActiveProduct}
                               className={`min-h-[44px] w-full cursor-pointer rounded-lg border bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-1 ${
-                                !hasActiveProduct
+                                !isExcluded && !hasActiveProduct
                                   ? "border-[#DC2626]"
                                   : "border-[#64748B]"
                               }`}
@@ -408,7 +473,7 @@ export function ReviewOrderCard({
                                 </option>
                               ))}
                             </select>
-                            {isInactiveOriginal ? (
+                            {!isExcluded && isInactiveOriginal ? (
                               <p
                                 role="alert"
                                 className="text-xs font-medium text-[#991B1B]"
@@ -443,17 +508,19 @@ export function ReviewOrderCard({
                                 )
                               }
                               placeholder="1-999"
-                              aria-invalid={isQtyInvalid}
+                              aria-invalid={!isExcluded && isQtyInvalid}
                               aria-describedby={
-                                isQtyInvalid ? qtyErrorId : undefined
+                                !isExcluded && isQtyInvalid
+                                  ? qtyErrorId
+                                  : undefined
                               }
                               className={`min-h-[44px] w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground tabular-nums placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-1 ${
-                                isQtyInvalid
+                                !isExcluded && isQtyInvalid
                                   ? "border-[#DC2626]"
                                   : "border-[#64748B]"
                               }`}
                             />
-                            {isQtyInvalid ? (
+                            {!isExcluded && isQtyInvalid ? (
                               <p
                                 id={qtyErrorId}
                                 role="alert"
@@ -501,7 +568,7 @@ export function ReviewOrderCard({
                           </span>
                         ) : null}
                       </div>
-                      {isHighWithMissingQty ? (
+                      {!isExcluded && isHighWithMissingQty ? (
                         <p className="mt-1.5 text-xs font-medium text-[#9A3412]">
                           Nama produk cocok, tetapi jumlah wajib diisi.
                         </p>
@@ -673,7 +740,7 @@ export function ReviewOrderCard({
         </div>
       )}
 
-      {!readOnly ? (
+      {!readOnly && !isExcluded ? (
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-[#F0FDFA]/60 px-4 py-3 sm:px-5">
           <button
             type="button"

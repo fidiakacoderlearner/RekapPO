@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function BillingNotFound() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10 text-foreground sm:px-6">
+    <div className="mx-auto flex max-w-5xl items-center justify-center px-4 py-12 text-foreground sm:px-6 sm:py-16">
       <div className="w-full max-w-lg rounded-xl border border-border bg-card p-6 sm:p-8">
         <div className="flex items-start gap-3">
           <AlertCircle
@@ -41,6 +41,6 @@ export default function BillingNotFound() {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

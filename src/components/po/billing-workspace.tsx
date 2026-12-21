@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowLeft,
   Check,
   ChevronDown,
   ChevronUp,
@@ -21,13 +20,14 @@ import {
   PAYMENT_STATUS_LABELS,
   PaymentStatusBadge,
 } from "./payment-status-badge";
+import { PoSubnav } from "./po-subnav";
 
 type BillingFilterId = "all" | PaymentStatus;
 
 type BillingWorkspaceProps = {
   session: BillingSessionInfo;
   initialOrders: BillingOrderView[];
-  sellerName: string;
+  sellerName?: string;
   onUpdatePayment: (input: {
     poId: number;
     orderId: number;
@@ -211,7 +211,7 @@ function BillingOrderCard({
       aria-labelledby={headingId}
       className={`overflow-hidden rounded-xl border ${cardTone}`}
     >
-      <header className="flex flex-col gap-3 border-b border-border px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:px-5 sm:py-4">
+      <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:px-5 sm:py-4">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <h3
@@ -242,7 +242,7 @@ function BillingOrderCard({
             {formatRupiah(order.remaining)}
           </p>
         </div>
-      </header>
+      </div>
 
       {order.notes ? (
         <div className="border-b border-border bg-[#F0FDFA]/60 px-4 py-2.5 text-xs text-foreground sm:px-5 sm:text-sm">
@@ -469,7 +469,6 @@ function BillingOrderCard({
 export function BillingWorkspace({
   session,
   initialOrders,
-  sellerName,
   onUpdatePayment,
 }: BillingWorkspaceProps) {
   const [orders, setOrders] = useState<BillingOrderView[]>(initialOrders);
@@ -568,54 +567,10 @@ export function BillingWorkspace({
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#0F766E] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-[#134E4A]"
-      >
-        Langsung ke isi utama
-      </a>
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 text-foreground sm:px-6 sm:py-8">
+      <PoSubnav poId={session.id} active="billing" />
 
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <nav
-            aria-label="Navigasi halaman"
-            className="flex flex-wrap items-center gap-2"
-          >
-            <Link
-              href="/dashboard"
-              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-            >
-              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Kembali ke dasbor</span>
-            </Link>
-            <Link
-              href={`/po/${session.id}/production`}
-              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-            >
-              Rekap produksi
-            </Link>
-            <Link
-              href="/products"
-              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-            >
-              Katalog produk
-            </Link>
-          </nav>
-
-          <p className="text-xs font-medium text-muted-foreground">
-            Penjual:{" "}
-            <span className="font-semibold text-foreground">{sellerName}</span>
-          </p>
-        </div>
-      </header>
-
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto max-w-5xl space-y-6 px-4 py-6 outline-none sm:px-6 sm:py-8"
-      >
-        <section aria-labelledby="billing-heading" className="space-y-1.5">
+      <section aria-labelledby="billing-heading" className="space-y-1.5">
           <h1
             id="billing-heading"
             className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
@@ -770,10 +725,10 @@ export function BillingWorkspace({
                 </p>
                 <div className="mt-4">
                   <Link
-                    href="/dashboard"
+                    href={`/po/${session.id}/import`}
                     className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
                   >
-                    Kembali ke dasbor
+                    Buka Impor Chat
                   </Link>
                 </div>
               </div>
@@ -812,7 +767,6 @@ export function BillingWorkspace({
             )}
           </div>
         </section>
-      </main>
     </div>
   );
 }

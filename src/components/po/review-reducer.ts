@@ -79,9 +79,15 @@ export type ReviewAction =
       productName?: string | null;
       qty?: number;
     }
+  | { type: "TOGGLE_ORDER_INCLUDE"; tempId: string }
   | { type: "TOGGLE_DUPLICATE_INCLUDE"; tempId: string }
   | { type: "MERGE_CUSTOMER_ORDERS"; customerKey: string }
   | { type: "UNMERGE_ORDER"; tempId: string };
+
+export type EditableReviewSummary = ReviewSummary & {
+  ordersExcluded: number;
+  ordersExcludedManual: number;
+};
 
 export type MergeableCustomerGroup = {
   customerKey: string;
@@ -268,6 +274,9 @@ export function createInitialReviewState(data: ParsedJson): ReviewState {
 }
 
 export function editableOrderNeedsReview(order: EditableOrder): boolean {
+  if (!order.included) {
+    return false;
+  }
   if (order.customer_name.trim().length === 0 || order.items.length === 0) {
     return true;
   }
@@ -277,8 +286,12 @@ export function editableOrderNeedsReview(order: EditableOrder): boolean {
   return order.flags.some((flag) => REVIEW_ORDER_FLAGS.has(flag));
 }
 
-export function computeEditableSummary(state: ReviewState): ReviewSummary {
+export function computeEditableSummary(
+  state: ReviewState,
+): EditableReviewSummary {
   let ordersIncluded = 0;
+  let ordersExcluded = 0;
+  let ordersExcludedManual = 0;
   let ordersExcludedDuplicates = 0;
   let ordersIncludedDuplicates = 0;
   let itemsNeedsReview = 0;
@@ -292,19 +305,25 @@ export function computeEditableSummary(state: ReviewState): ReviewSummary {
         ordersIncluded += 1;
         ordersIncludedDuplicates += 1;
       } else {
+        ordersExcluded += 1;
         ordersExcludedDuplicates += 1;
       }
     } else if (order.included) {
       ordersIncluded += 1;
+    } else {
+      ordersExcluded += 1;
+      ordersExcludedManual += 1;
     }
 
     if (editableOrderNeedsReview(order)) {
       ordersNeedsReview += 1;
     }
 
-    for (const item of order.items) {
-      if (item.needs_review) {
-        itemsNeedsReview += 1;
+    if (order.included) {
+      for (const item of order.items) {
+        if (item.needs_review) {
+          itemsNeedsReview += 1;
+        }
       }
     }
   }
@@ -312,6 +331,8 @@ export function computeEditableSummary(state: ReviewState): ReviewSummary {
   return {
     ordersTotal: state.orders.length,
     ordersIncluded,
+    ordersExcluded,
+    ordersExcludedManual,
     ordersExcludedDuplicates,
     ordersIncludedDuplicates,
     itemsNeedsReview,
@@ -600,6 +621,16 @@ export function reviewReducer(
         orders,
         nextManualSeq: state.nextManualSeq + 1,
       };
+    }
+
+    case "TOGGLE_ORDER_INCLUDE": {
+      const orders = state.orders.map((order) => {
+        if (order.temp_id !== action.tempId) {
+          return order;
+        }
+        return { ...order, included: !order.included };
+      });
+      return { ...state, orders };
     }
 
     case "TOGGLE_DUPLICATE_INCLUDE": {

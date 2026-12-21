@@ -2,7 +2,6 @@
 
 import {
   AlertTriangle,
-  ArrowLeft,
   ChevronDown,
   ChevronUp,
   Printer,
@@ -13,11 +12,12 @@ import type {
   BillingSessionInfo,
   ProductionRecap,
 } from "@/lib/services/billing";
+import { PoSubnav } from "./po-subnav";
 
 type ProductionRecapViewProps = {
   session: BillingSessionInfo;
   recap: ProductionRecap;
-  sellerName: string;
+  sellerName?: string;
 };
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("id-ID", {
@@ -41,7 +41,6 @@ function formatDateOnly(isoDate: string | null): string | null {
 export function ProductionRecapView({
   session,
   recap,
-  sellerName,
 }: ProductionRecapViewProps) {
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(
     () => new Set(),
@@ -74,57 +73,13 @@ export function ProductionRecapView({
   const deliveryLabel = formatDateOnly(session.deliveryOn);
 
   return (
-    <div className="min-h-screen bg-background text-foreground print:min-h-0 print:bg-white print:text-black">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#0F766E] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-[#134E4A] print:hidden"
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 text-foreground sm:px-6 sm:py-8 print:max-w-none print:bg-white print:px-0 print:py-0 print:text-black">
+      <PoSubnav poId={session.id} active="production" />
+
+      <section
+        aria-labelledby="production-heading"
+        className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
       >
-        Langsung ke isi utama
-      </a>
-
-      <header className="border-b border-border bg-card print:hidden">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <nav
-            aria-label="Navigasi halaman"
-            className="flex flex-wrap items-center gap-2"
-          >
-            <Link
-              href="/dashboard"
-              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-            >
-              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Kembali ke dasbor</span>
-            </Link>
-            <Link
-              href={`/po/${session.id}/billing`}
-              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-            >
-              Tagihan pelanggan
-            </Link>
-            <Link
-              href="/products"
-              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
-            >
-              Katalog produk
-            </Link>
-          </nav>
-
-          <p className="text-xs font-medium text-muted-foreground">
-            Penjual:{" "}
-            <span className="font-semibold text-foreground">{sellerName}</span>
-          </p>
-        </div>
-      </header>
-
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto max-w-5xl space-y-6 px-4 py-6 outline-none sm:px-6 sm:py-8 print:max-w-none print:px-0 print:py-0"
-      >
-        <section
-          aria-labelledby="production-heading"
-          className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
-        >
           <div className="space-y-1.5">
             <h1
               id="production-heading"
@@ -209,10 +164,10 @@ export function ProductionRecapView({
               </p>
               <div className="mt-4 print:hidden">
                 <Link
-                  href="/dashboard"
+                  href={`/po/${session.id}/import`}
                   className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
                 >
-                  Kembali ke dasbor
+                  Buka Impor Chat
                 </Link>
               </div>
             </div>
@@ -317,7 +272,6 @@ export function ProductionRecapView({
             </div>
           )}
         </section>
-      </main>
     </div>
   );
 }
