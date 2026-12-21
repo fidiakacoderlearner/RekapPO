@@ -1,7 +1,6 @@
 import { requireUser } from "@/lib/data/auth";
 import { listPoSessions } from "@/lib/data/po-sessions";
 import Link from "next/link";
-import { formatRupiah } from "@/lib/format";
 
 export default async function DashboardPage() {
   const user = await requireUser();

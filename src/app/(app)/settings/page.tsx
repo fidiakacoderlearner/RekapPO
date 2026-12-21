@@ -1,5 +1,4 @@
 import { requireUser } from "@/lib/data/auth";
-import Link from "next/link";
 import { REKAPPO_CONFIG } from "@/config/rekappo";
 
 export default async function SettingsPage() {

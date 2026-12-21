@@ -28,8 +28,8 @@ export default async function ProductAliasPage({
     try {
       await addAlias(u.id, productId, aliasText);
       revalidatePath(`/products/${productId}`);
-    } catch (err: any) {
-      console.error(err.message);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : err);
     }
   }
 
