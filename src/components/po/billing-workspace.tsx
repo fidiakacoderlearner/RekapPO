@@ -1,10 +1,15 @@
 "use client";
 
 import {
+  Banknote,
   Check,
   ChevronDown,
   ChevronUp,
   Copy,
+  ExternalLink,
+  MessageCircle,
+  Search,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
@@ -14,6 +19,8 @@ import {
   type BillingOrderView,
   type BillingSessionInfo,
   type PaymentStatus,
+  buildWhatsAppBillingUrl,
+  filterBillingOrders,
   formatBillingText,
 } from "@/lib/services/billing";
 import {
@@ -170,6 +177,10 @@ function BillingOrderCard({
         total: response.data.total,
         remaining: response.data.remaining,
         billingText: nextBillingText,
+        whatsAppUrl: buildWhatsAppBillingUrl(
+          order.customerPhone,
+          nextBillingText,
+        ),
       });
 
       const okMsg = `Status bayar ${order.customerName} disimpan (${PAYMENT_STATUS_LABELS[response.data.paymentStatus]}).`;
@@ -221,6 +232,12 @@ function BillingOrderCard({
               {order.customerName}
             </h3>
             <PaymentStatusBadge status={order.paymentStatus} />
+            {order.paymentHint ? (
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#0F766E] bg-[#F0FDFA] px-2.5 py-1 text-xs font-semibold leading-none text-[#115E59]">
+                <Banknote className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Petunjuk bayar di chat (info)</span>
+              </span>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <span>Pesanan #{order.id}</span>
@@ -243,6 +260,16 @@ function BillingOrderCard({
           </p>
         </div>
       </div>
+
+      {order.paymentHint ? (
+        <div className="flex items-start gap-2.5 border-b border-border bg-[#F0FDFA] px-4 py-2.5 text-xs text-[#115E59] sm:px-5">
+          <Banknote className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p>
+            Pesan pelanggan memuat kata pembayaran. Status bayar tetap harus
+            diverifikasi penjual dan tidak berubah otomatis.
+          </p>
+        </div>
+      ) : null}
 
       {order.notes ? (
         <div className="border-b border-border bg-[#F0FDFA]/60 px-4 py-2.5 text-xs text-foreground sm:px-5 sm:text-sm">
@@ -401,6 +428,26 @@ function BillingOrderCard({
       <div className="space-y-3 px-4 py-3.5 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
+            {order.whatsAppUrl ? (
+              <a
+                href={order.whatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Buka tagihan ${order.customerName} di WhatsApp (tab baru)`}
+                className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-2 rounded-lg bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
+              >
+                <MessageCircle
+                  className="h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Buka di WhatsApp</span>
+                <ExternalLink
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+              </a>
+            ) : null}
+
             <button
               type="button"
               onClick={handleCopyText}
@@ -443,6 +490,13 @@ function BillingOrderCard({
           ) : null}
         </div>
 
+        {order.whatsAppUrl ? (
+          <p className="text-xs text-muted-foreground">
+            Tautan hanya membuka WhatsApp dengan teks tagihan terisi dan tidak
+            mengirim pesan otomatis.
+          </p>
+        ) : null}
+
         {previewOpen ? (
           <div id={textPreviewId} className="space-y-1.5">
             <label
@@ -473,7 +527,9 @@ export function BillingWorkspace({
 }: BillingWorkspaceProps) {
   const [orders, setOrders] = useState<BillingOrderView[]>(initialOrders);
   const [activeFilter, setActiveFilter] = useState<BillingFilterId>("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [announcement, setAnnouncement] = useState("");
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const tabRefs = useRef<Record<BillingFilterId, HTMLButtonElement | null>>({
     all: null,
     belum: null,
@@ -511,12 +567,11 @@ export function BillingWorkspace({
     };
   }, [orders]);
 
-  const visibleOrders = useMemo(() => {
-    if (activeFilter === "all") {
-      return orders;
-    }
-    return orders.filter((order) => order.paymentStatus === activeFilter);
-  }, [orders, activeFilter]);
+  const trimmedQuery = searchQuery.trim();
+  const visibleOrders = useMemo(
+    () => filterBillingOrders(orders, activeFilter, searchQuery),
+    [orders, activeFilter, searchQuery],
+  );
 
   const tabs: { id: BillingFilterId; label: string; count: number }[] = [
     { id: "all", label: "Semua", count: summary.ordersTotal },
@@ -564,6 +619,12 @@ export function BillingWorkspace({
     setOrders((prev) =>
       prev.map((entry) => (entry.id === updated.id ? updated : entry)),
     );
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery("");
+    setAnnouncement("Pencarian pelanggan dihapus.");
+    searchInputRef.current?.focus();
   };
 
   return (
@@ -698,6 +759,58 @@ export function BillingWorkspace({
             </div>
           </div>
 
+          {orders.length > 0 ? (
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div className="w-full max-w-md space-y-1">
+                <label
+                  htmlFor="billing-search-input"
+                  className="block text-xs font-semibold text-foreground"
+                >
+                  Cari pelanggan
+                </label>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <div className="relative flex-1">
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <input
+                      ref={searchInputRef}
+                      id="billing-search-input"
+                      name="billingSearch"
+                      type="search"
+                      autoComplete="off"
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                      placeholder="Nama pelanggan atau nomor HP…"
+                      className="min-h-[44px] w-full rounded-lg border border-[#64748B] bg-card py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-1"
+                    />
+                  </div>
+                  {trimmedQuery.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={handleClearSearch}
+                      className="inline-flex min-h-[44px] shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-lg border border-[#64748B] bg-card px-3.5 py-2 text-sm font-semibold text-foreground hover:border-[#0D9488] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
+                    >
+                      <X className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Hapus pencarian</span>
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              {trimmedQuery.length > 0 ? (
+                <p
+                  role="status"
+                  className="text-xs font-medium text-muted-foreground tabular-nums"
+                >
+                  Menampilkan {visibleOrders.length} dari {orders.length}{" "}
+                  tagihan
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
           <div
             role="status"
             aria-live="polite"
@@ -730,6 +843,39 @@ export function BillingWorkspace({
                   >
                     Buka Impor Chat
                   </Link>
+                </div>
+              </div>
+            ) : visibleOrders.length === 0 && trimmedQuery.length > 0 ? (
+              <div className="rounded-xl border border-border bg-card p-6 text-center sm:p-8">
+                <h3 className="text-base font-bold text-foreground">
+                  Pelanggan tidak ditemukan
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground break-words">
+                  Tidak ada tagihan yang cocok dengan kata kunci &ldquo;
+                  {trimmedQuery}&rdquo;
+                  {activeFilter !== "all"
+                    ? ` pada status ${PAYMENT_STATUS_LABELS[activeFilter]}`
+                    : ""}
+                  . Periksa ejaan atau hapus pencarian untuk melihat semua
+                  pelanggan.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    className="min-h-[44px] cursor-pointer touch-manipulation rounded-lg bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
+                  >
+                    Hapus pencarian
+                  </button>
+                  {activeFilter !== "all" ? (
+                    <button
+                      type="button"
+                      onClick={() => selectFilter("all")}
+                      className="min-h-[44px] cursor-pointer touch-manipulation rounded-lg border-2 border-[#0D9488] bg-card px-4 py-2 text-sm font-semibold text-[#134E4A] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
+                    >
+                      Lihat semua status
+                    </button>
+                  ) : null}
                 </div>
               </div>
             ) : visibleOrders.length === 0 ? (

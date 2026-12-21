@@ -40,6 +40,7 @@ type ReviewOrderCardProps = {
   readOnly: boolean;
   aliasFeedbackByItemId: Readonly<Record<string, AliasRowState | undefined>>;
   onCustomerNameChange: (tempId: string, name: string) => void;
+  onCustomerPhoneChange: (tempId: string, phone: string) => void;
   onProductChange: (
     tempId: string,
     itemId: string,
@@ -60,6 +61,7 @@ export function ReviewOrderCard({
   readOnly,
   aliasFeedbackByItemId,
   onCustomerNameChange,
+  onCustomerPhoneChange,
   onProductChange,
   onQtyChange,
   onRemoveItem,
@@ -78,6 +80,7 @@ export function ReviewOrderCard({
   const headingId = `order-heading-${order.temp_id}`;
   const nameInputId = `customer-name-${order.temp_id}`;
   const nameErrorId = `customer-name-error-${order.temp_id}`;
+  const phoneInputId = `customer-phone-${order.temp_id}`;
   const isNameMissing = trimmedName.length === 0;
 
   const cardTone = isExcluded
@@ -250,42 +253,67 @@ export function ReviewOrderCard({
         </div>
 
         {!readOnly ? (
-          <div className="max-w-md space-y-1">
-            <label
-              htmlFor={nameInputId}
-              className="block text-xs font-semibold text-foreground"
-            >
-              Nama pelanggan
-            </label>
-            <input
-              id={nameInputId}
-              name={`customer-name-${order.temp_id}`}
-              type="text"
-              autoComplete="off"
-              value={order.customer_name}
-              onChange={(event) =>
-                onCustomerNameChange(order.temp_id, event.target.value)
-              }
-              placeholder="Contoh: Rina…"
-              aria-invalid={order.included && isNameMissing}
-              aria-describedby={
-                order.included && isNameMissing ? nameErrorId : undefined
-              }
-              className={`min-h-[44px] w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-1 ${
-                order.included && isNameMissing
-                  ? "border-[#DC2626]"
-                  : "border-[#64748B]"
-              }`}
-            />
-            {order.included && isNameMissing ? (
-              <p
-                id={nameErrorId}
-                role="alert"
-                className="text-xs font-medium text-[#991B1B]"
+          <div className="grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <label
+                htmlFor={nameInputId}
+                className="block text-xs font-semibold text-foreground"
               >
-                Nama pelanggan wajib diisi sebelum pesanan disetujui.
-              </p>
-            ) : null}
+                Nama pelanggan
+              </label>
+              <input
+                id={nameInputId}
+                name={`customer-name-${order.temp_id}`}
+                type="text"
+                autoComplete="off"
+                value={order.customer_name}
+                onChange={(event) =>
+                  onCustomerNameChange(order.temp_id, event.target.value)
+                }
+                placeholder="Contoh: Rina…"
+                aria-invalid={order.included && isNameMissing}
+                aria-describedby={
+                  order.included && isNameMissing ? nameErrorId : undefined
+                }
+                className={`min-h-[44px] w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-1 ${
+                  order.included && isNameMissing
+                    ? "border-[#DC2626]"
+                    : "border-[#64748B]"
+                }`}
+              />
+              {order.included && isNameMissing ? (
+                <p
+                  id={nameErrorId}
+                  role="alert"
+                  className="text-xs font-medium text-[#991B1B]"
+                >
+                  Nama pelanggan wajib diisi sebelum pesanan disetujui.
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor={phoneInputId}
+                className="block text-xs font-semibold text-foreground"
+              >
+                Nomor WhatsApp (opsional)
+              </label>
+              <input
+                id={phoneInputId}
+                name={`customer-phone-${order.temp_id}`}
+                type="tel"
+                inputMode="tel"
+                autoComplete="off"
+                maxLength={40}
+                value={order.customer_phone ?? ""}
+                onChange={(event) =>
+                  onCustomerPhoneChange(order.temp_id, event.target.value)
+                }
+                placeholder="Contoh: 0812... atau +62812..."
+                className="min-h-[44px] w-full rounded-lg border border-[#64748B] bg-card px-3 py-2 text-sm text-foreground tabular-nums placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-1"
+              />
+            </div>
           </div>
         ) : null}
       </div>

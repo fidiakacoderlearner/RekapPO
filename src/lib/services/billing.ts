@@ -1,7 +1,15 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { orderItems, orders, poSessions, products } from "@/db/schema";
+import {
+  importBatches,
+  importedMessages,
+  orderItems,
+  orders,
+  poSessions,
+  products,
+} from "@/db/schema";
 import { db } from "@/lib/db";
+import { parsedJsonSchema } from "@/lib/domain/parser/schema";
 import { AppError } from "@/lib/errors";
 import { formatRupiah } from "@/lib/format";
 
@@ -74,6 +82,7 @@ export type BillingOrderRecord = {
   notes: string | null;
   paymentStatus: PaymentStatus;
   paidAmount: number;
+  paymentHint: boolean;
   items: BillingOrderItemRecord[];
 };
 
@@ -87,6 +96,8 @@ export type BillingOrderView = {
   total: number;
   remaining: number;
   billingText: string;
+  whatsAppUrl: string | null;
+  paymentHint: boolean;
   items: {
     productName: string;
     unit: string | null;
@@ -234,6 +245,127 @@ export function formatBillingText(input: {
   lines.push("Terima kasih 🙏");
 
   return lines.join("\n");
+}
+
+// Normalisasi nomor sesuai format resmi WhatsApp Click to Chat (digit internasional 8-15 digit).
+export function normalizeWhatsAppNumber(phone: string | null): string | null {
+  if (!phone) {
+    return null;
+  }
+  let digits = phone.replace(/\D+/g, "");
+  if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  } else if (digits.startsWith("0")) {
+    digits = `62${digits.slice(1)}`;
+  }
+  if (digits.startsWith("0") || digits.length < 8 || digits.length > 15) {
+    return null;
+  }
+  return digits;
+}
+
+export function buildWhatsAppBillingUrl(
+  phone: string | null,
+  billingText: string,
+): string | null {
+  const digits = normalizeWhatsAppNumber(phone);
+  if (!digits) {
+    return null;
+  }
+  return `https://wa.me/${digits}?text=${encodeURIComponent(billingText)}`;
+}
+
+// Ekstrak hash pesan yang membawa payment_hint = true secara baca-saja (tidak mengubah status bayar).
+export function extractPaymentHintHashes(parsedJson: unknown): Set<string> {
+  const parsed = parsedJsonSchema.safeParse(parsedJson);
+  if (!parsed.success) {
+    return new Set();
+  }
+  const hintedHashes = new Set<string>();
+  for (const order of parsed.data.orders) {
+    if (!order.payment_hint) {
+      continue;
+    }
+    for (const hash of order.message_hashes) {
+      hintedHashes.add(hash);
+    }
+  }
+  return hintedHashes;
+}
+
+export function resolveOrderPaymentHints(input: {
+  importedMessages: readonly { orderId: number | null; messageHash: string }[];
+  batchParsedJsons: readonly unknown[];
+}): Set<number> {
+  const hintedHashes = new Set<string>();
+  for (const parsedJson of input.batchParsedJsons) {
+    for (const hash of extractPaymentHintHashes(parsedJson)) {
+      hintedHashes.add(hash);
+    }
+  }
+
+  const hintedOrderIds = new Set<number>();
+  if (hintedHashes.size === 0) {
+    return hintedOrderIds;
+  }
+
+  for (const msg of input.importedMessages) {
+    if (msg.orderId !== null && hintedHashes.has(msg.messageHash)) {
+      hintedOrderIds.add(msg.orderId);
+    }
+  }
+  return hintedOrderIds;
+}
+
+export function filterBillingOrders<
+  T extends Pick<
+    BillingOrderView,
+    "customerName" | "customerPhone" | "paymentStatus"
+  >,
+>(
+  ordersList: readonly T[],
+  filterStatus: "all" | PaymentStatus,
+  searchQuery: string,
+): T[] {
+  const query = searchQuery.trim().toLowerCase();
+  const isPhoneLikeQuery = query.length > 0 && /^[\d+\s().-]+$/.test(query);
+  const queryDigits = isPhoneLikeQuery ? query.replace(/\D+/g, "") : "";
+  const queryIndoDigits = queryDigits.startsWith("0")
+    ? `62${queryDigits.slice(1)}`
+    : null;
+
+  return ordersList.filter((order) => {
+    if (filterStatus !== "all" && order.paymentStatus !== filterStatus) {
+      return false;
+    }
+    if (!query) {
+      return true;
+    }
+    if (order.customerName.toLowerCase().includes(query)) {
+      return true;
+    }
+    if (!order.customerPhone) {
+      return false;
+    }
+    if (order.customerPhone.toLowerCase().includes(query)) {
+      return true;
+    }
+    if (queryDigits.length > 0) {
+      const phoneDigits = order.customerPhone.replace(/\D+/g, "");
+      const normalizedPhone = normalizeWhatsAppNumber(order.customerPhone);
+      if (
+        phoneDigits.includes(queryDigits) ||
+        (normalizedPhone !== null && normalizedPhone.includes(queryDigits)) ||
+        (queryIndoDigits !== null &&
+          (phoneDigits.includes(queryIndoDigits) ||
+            (normalizedPhone !== null &&
+              normalizedPhone.includes(queryIndoDigits))))
+      ) {
+        return true;
+      }
+    }
+    return false;
+  });
 }
 
 export function aggregateProductionRecap(
@@ -384,20 +516,51 @@ export const drizzleBillingStore: BillingStore = {
     }
 
     const orderIds = orderRows.map((row) => row.id);
-    const itemRows = await db
-      .select({
-        orderId: orderItems.orderId,
-        productId: orderItems.productId,
-        productName: products.name,
-        productUnit: products.unit,
-        rawText: orderItems.rawText,
-        qty: orderItems.qty,
-        unitPriceSnapshot: orderItems.unitPriceSnapshot,
-      })
-      .from(orderItems)
-      .leftJoin(products, eq(products.id, orderItems.productId))
-      .where(inArray(orderItems.orderId, orderIds))
-      .orderBy(asc(orderItems.id));
+    const [itemRows, messageRows, batchRows] = await Promise.all([
+      db
+        .select({
+          orderId: orderItems.orderId,
+          productId: orderItems.productId,
+          productName: products.name,
+          productUnit: products.unit,
+          rawText: orderItems.rawText,
+          qty: orderItems.qty,
+          unitPriceSnapshot: orderItems.unitPriceSnapshot,
+        })
+        .from(orderItems)
+        .leftJoin(products, eq(products.id, orderItems.productId))
+        .where(inArray(orderItems.orderId, orderIds))
+        .orderBy(asc(orderItems.id)),
+      db
+        .select({
+          orderId: importedMessages.orderId,
+          messageHash: importedMessages.messageHash,
+        })
+        .from(importedMessages)
+        .where(
+          and(
+            eq(importedMessages.userId, userId),
+            eq(importedMessages.poSessionId, poSessionId),
+            inArray(importedMessages.orderId, orderIds),
+          ),
+        ),
+      db
+        .select({
+          parsedJson: importBatches.parsedJson,
+        })
+        .from(importBatches)
+        .where(
+          and(
+            eq(importBatches.userId, userId),
+            eq(importBatches.poSessionId, poSessionId),
+          ),
+        ),
+    ]);
+
+    const hintedOrderIds = resolveOrderPaymentHints({
+      importedMessages: messageRows,
+      batchParsedJsons: batchRows.map((batch) => batch.parsedJson),
+    });
 
     const itemsByOrderId = new Map<number, BillingOrderItemRecord[]>();
     for (const item of itemRows) {
@@ -411,6 +574,7 @@ export const drizzleBillingStore: BillingStore = {
 
     return orderRows.map((order) => ({
       ...order,
+      paymentHint: hintedOrderIds.has(order.id),
       items: itemsByOrderId.get(order.id) ?? [],
     }));
   },
@@ -455,6 +619,7 @@ export const drizzleBillingStore: BillingStore = {
 
     return {
       ...order,
+      paymentHint: false,
       items: itemRows,
     };
   },
@@ -535,6 +700,14 @@ export async function getSessionBilling(
       unpaidCount += 1;
     }
 
+    const billingText = formatBillingText({
+      customerName: order.customerName,
+      poSessionName: session.name,
+      items,
+      total,
+      paidAmount: order.paidAmount,
+    });
+
     return {
       id: order.id,
       customerName: order.customerName,
@@ -544,13 +717,9 @@ export async function getSessionBilling(
       paidAmount: order.paidAmount,
       total,
       remaining,
-      billingText: formatBillingText({
-        customerName: order.customerName,
-        poSessionName: session.name,
-        items,
-        total,
-        paidAmount: order.paidAmount,
-      }),
+      billingText,
+      whatsAppUrl: buildWhatsAppBillingUrl(order.customerPhone, billingText),
+      paymentHint: Boolean(order.paymentHint),
       items,
     };
   });

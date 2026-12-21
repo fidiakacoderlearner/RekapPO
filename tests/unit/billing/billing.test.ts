@@ -1,11 +1,17 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { AppError } from "@/lib/errors";
 import {
   aggregateProductionRecap,
+  buildWhatsAppBillingUrl,
   calculateOrderBillingTotal,
   calculateRemainingAmount,
+  filterBillingOrders,
   formatBillingText,
+  normalizeWhatsAppNumber,
+  resolveOrderPaymentHints,
   resolveValidatedPayment,
+  type BillingOrderView,
   type ProductionOrderItemRow,
 } from "@/lib/services/billing";
 
@@ -220,5 +226,168 @@ describe("agregasi rekap produksi (FR-50)", () => {
       totalQty: 2,
       isDeletedProduct: true,
     });
+  });
+});
+
+describe("normalisasi nomor dan tautan WhatsApp wa.me (FR-54)", () => {
+  it("menormalisasi nomor HP ke digit internasional resmi tanpa +, spasi, tanda hubung, atau nol di depan", () => {
+    expect(normalizeWhatsAppNumber("0812-3456-7890")).toBe("6281234567890");
+    expect(normalizeWhatsAppNumber("+62 812 3456 7890")).toBe("6281234567890");
+    expect(normalizeWhatsAppNumber("6281234567890")).toBe("6281234567890");
+    expect(normalizeWhatsAppNumber("(0812) 3456 7890")).toBe("6281234567890");
+    expect(normalizeWhatsAppNumber("0062 812-3456-7890")).toBe(
+      "6281234567890",
+    );
+    expect(normalizeWhatsAppNumber("+65 9123 4567")).toBe("6591234567");
+  });
+
+  it("mengembalikan null untuk nomor kosong, tidak valid, terlalu pendek, atau terlalu panjang", () => {
+    expect(normalizeWhatsAppNumber(null)).toBeNull();
+    expect(normalizeWhatsAppNumber("")).toBeNull();
+    expect(normalizeWhatsAppNumber("   ")).toBeNull();
+    expect(normalizeWhatsAppNumber("abc-def")).toBeNull();
+    expect(normalizeWhatsAppNumber("08123")).toBeNull();
+    expect(normalizeWhatsAppNumber("1234567")).toBeNull();
+    expect(normalizeWhatsAppNumber("6281234567890123")).toBeNull();
+    expect(normalizeWhatsAppNumber("0000000000")).toBeNull();
+  });
+
+  it("membangun URL wa.me dengan teks tagihan baku ter-encode dan null bila nomor tidak valid", () => {
+    const billingText = formatBillingText({
+      customerName: "Rina",
+      poSessionName: "PO Kue Pekan 1",
+      items: [
+        { productName: "Brownies Coklat", qty: 2, unitPriceSnapshot: 45000 },
+      ],
+      total: 90000,
+      paidAmount: 0,
+    });
+
+    const url = buildWhatsAppBillingUrl("0812-3456-7890", billingText);
+    expect(url).toBe(
+      `https://wa.me/6281234567890?text=${encodeURIComponent(billingText)}`,
+    );
+    expect(buildWhatsAppBillingUrl(null, billingText)).toBeNull();
+    expect(buildWhatsAppBillingUrl("123", billingText)).toBeNull();
+  });
+});
+
+describe("deteksi badge info payment_hint dari batch impor (PRD 7.9 & 15.6)", () => {
+  const sha = (text: string) =>
+    createHash("sha256").update(text, "utf8").digest("hex");
+
+  it("mendeteksi orderId yang memiliki pesan sumber ber-payment_hint true tanpa mengubah status bayar", () => {
+    const hintedHash = sha("rina-sudah-tf");
+    const normalHash = sha("budi-pesan");
+
+    const parsedBatch = {
+      version: "1.0" as const,
+      messages_total: 2,
+      orders: [
+        {
+          temp_id: "m1",
+          customer_name: "Rina",
+          customer_phone: null,
+          customer_key: "rina",
+          sent_at: null,
+          message_hashes: [hintedHash],
+          items: [],
+          notes: [],
+          payment_hint: true,
+          is_duplicate: false,
+          flags: [],
+        },
+        {
+          temp_id: "m2",
+          customer_name: "Budi",
+          customer_phone: null,
+          customer_key: "budi",
+          sent_at: null,
+          message_hashes: [normalHash],
+          items: [],
+          notes: [],
+          payment_hint: false,
+          is_duplicate: false,
+          flags: [],
+        },
+      ],
+      ignored: [],
+      stats: {
+        items_total: 0,
+        items_tinggi: 0,
+        items_sedang: 0,
+        items_rendah: 0,
+        items_tidak_dikenali: 0,
+        orders_duplicate: 0,
+      },
+    };
+
+    const hintedOrders = resolveOrderPaymentHints({
+      importedMessages: [
+        { orderId: 101, messageHash: hintedHash },
+        { orderId: 102, messageHash: normalHash },
+      ],
+      batchParsedJsons: [parsedBatch, { invalid: true }],
+    });
+
+    expect(hintedOrders.has(101)).toBe(true);
+    expect(hintedOrders.has(102)).toBe(false);
+    expect(hintedOrders.has(999)).toBe(false);
+  });
+});
+
+describe("pencarian dan filter pelanggan tagihan", () => {
+  const orders: Pick<
+    BillingOrderView,
+    "id" | "customerName" | "customerPhone" | "paymentStatus"
+  >[] = [
+    {
+      id: 1,
+      customerName: "Rina Kusuma",
+      customerPhone: "+6281234567890",
+      paymentStatus: "belum",
+    },
+    {
+      id: 2,
+      customerName: "Budi Santoso",
+      customerPhone: "0856-9876-5432",
+      paymentStatus: "dp",
+    },
+    {
+      id: 3,
+      customerName: "Sari Dewi",
+      customerPhone: null,
+      paymentStatus: "lunas",
+    },
+  ];
+
+  it("menyaring berdasarkan nama pelanggan tanpa peka huruf besar-kecil", () => {
+    expect(filterBillingOrders(orders, "all", "RINA").map((o) => o.id)).toEqual(
+      [1],
+    );
+    expect(
+      filterBillingOrders(orders, "all", "santoso").map((o) => o.id),
+    ).toEqual([2]);
+  });
+
+  it("menyaring berdasarkan nomor HP (termasuk format 08... vs +628...) dan selaras dengan tab status", () => {
+    expect(
+      filterBillingOrders(orders, "all", "0812-3456").map((o) => o.id),
+    ).toEqual([1]);
+    expect(
+      filterBillingOrders(orders, "all", "628569876").map((o) => o.id),
+    ).toEqual([2]);
+    expect(
+      filterBillingOrders(orders, "dp", "budi").map((o) => o.id),
+    ).toEqual([2]);
+    expect(
+      filterBillingOrders(orders, "lunas", "budi").map((o) => o.id),
+    ).toEqual([]);
+    expect(
+      filterBillingOrders(orders, "all", "tidak-ada").map((o) => o.id),
+    ).toEqual([]);
+    expect(
+      filterBillingOrders(orders, "all", "sari 2").map((o) => o.id),
+    ).toEqual([]);
   });
 });

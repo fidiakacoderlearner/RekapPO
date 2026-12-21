@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { REKAPPO_CONFIG } from "@/config/rekappo";
 import { normalize } from "@/lib/domain/parser/normalize";
@@ -10,6 +12,7 @@ import {
   buildCatalogMap,
   reviewCatalogSchema,
 } from "@/components/po/review-helpers";
+import { ReviewWorkspace } from "@/components/po/review-workspace";
 import {
   buildApprovedOrdersPayload,
   computeEditableSummary,
@@ -161,6 +164,46 @@ describe("reviewReducer edit dasar (FR-41)", () => {
     const m8Cleared = cleared.orders.find((o) => o.temp_id === "m8")!;
     expect(m8Cleared.flags).toContain("name_missing");
     expect(m8Cleared.customer_key).toBe("6281234567890");
+  });
+
+  it("mengubah nomor WhatsApp pelanggan, menyinkronkan customer_key saat nama kosong, dan mengirimnya ke payload", () => {
+    const initial = createInitialReviewState(sample);
+
+    // Pesanan m1 punya nama "Rina" -> customer_key tetap dari nama, nomor ikut masuk payload
+    const withPhone = reviewReducer(initial, {
+      type: "SET_CUSTOMER_PHONE",
+      tempId: "m1",
+      phone: " 0812-3456-7890 ",
+    });
+    const m1 = withPhone.orders.find((o) => o.temp_id === "m1")!;
+    expect(m1.customer_phone).toBe(" 0812-3456-7890 ");
+    expect(m1.customer_key).toBe("rina");
+
+    const payload = buildApprovedOrdersPayload(withPhone.orders);
+    expect(payload[0].customerPhone).toBe("0812-3456-7890");
+
+    // Pesanan m8 tanpa nama -> customer_key diperbarui dari nomor baru
+    const m8Updated = reviewReducer(withPhone, {
+      type: "SET_CUSTOMER_PHONE",
+      tempId: "m8",
+      phone: "+62 856 9999 0000",
+    });
+    expect(m8Updated.orders.find((o) => o.temp_id === "m8")!.customer_key).toBe(
+      "62 856 9999 0000",
+    );
+
+    // Mengosongkan nomor mengembalikan customer_phone = null
+    const clearedPhone = reviewReducer(m8Updated, {
+      type: "SET_CUSTOMER_PHONE",
+      tempId: "m1",
+      phone: "   ",
+    });
+    expect(
+      clearedPhone.orders.find((o) => o.temp_id === "m1")!.customer_phone,
+    ).toBeNull();
+    expect(
+      buildApprovedOrdersPayload(clearedPhone.orders)[0].customerPhone,
+    ).toBeNull();
   });
 
   it("menambah item manual pada pesanan tanpa item dan menghapus item kembali", () => {
@@ -642,5 +685,149 @@ describe("alur simpan alias dan kecocokan parsing berikutnya (FR-43)", () => {
     expect(secondItem.confidence).toBe("tinggi");
     expect(secondItem.reason).toBe("exact_alias");
     expect(secondItem.needs_review).toBe(false);
+  });
+});
+
+describe("render ReviewWorkspace untuk aturan tombol Setujui (PRD 7.6 & 11)", () => {
+  const noopSaveAlias = async () => ({
+    ok: true as const,
+    alias: "contoh",
+    productId: 1,
+  });
+  const noopApprove = async () => undefined;
+  const noopDiscard = async () => undefined;
+
+  const extractApproveButtonTag = (html: string): string => {
+    const match = html.match(
+      /<button[^>]*>Setujui &amp; Simpan Pesanan<\/button>/,
+    );
+    return match ? match[0] : "";
+  };
+
+  it("menonaktifkan tombol Setujui & Simpan Pesanan saat masih ada pemblokir dan menampilkan input nomor WhatsApp opsional", () => {
+    const html = renderToStaticMarkup(
+      createElement(ReviewWorkspace, {
+        poId: 10,
+        poSessionName: "PO Kue Pekan 1",
+        batchId: 1,
+        batchStatus: "staged",
+        approvedAtIso: null,
+        data: sample,
+        catalog: catalog.products.map((p) => ({
+          id: p.id,
+          name: p.name,
+          price: p.price,
+          unit: p.unit,
+        })),
+        onSaveAlias: noopSaveAlias,
+        onApproveImport: noopApprove,
+        onDiscardImport: noopDiscard,
+      }),
+    );
+
+    const buttonTag = extractApproveButtonTag(html);
+    expect(buttonTag).toContain("disabled");
+    expect(html).toContain("Belum siap disetujui");
+    expect(html).toContain("Nomor WhatsApp (opsional)");
+    expect(html).toContain('type="tel"');
+  });
+
+  it.each([
+    [
+      "nama kosong",
+      { ...sample.orders[0], customer_name: null, flags: ["name_missing" as const] },
+    ],
+    [
+      "tanpa produk aktif",
+      sample.orders.find((o) => o.temp_id === "m4")!,
+    ],
+    [
+      "qty kosong",
+      sample.orders.find((o) => o.temp_id === "m5")!,
+    ],
+    [
+      "no_items",
+      { ...sample.orders[0], items: [], flags: ["no_items" as const] },
+    ],
+  ])("menonaktifkan tombol Setujui & Simpan Pesanan ketika ada pemblokir tunggal (%s)", (_label, blockedOrder) => {
+    const dataWithSingleBlocker = parsedJsonSchema.parse({
+      version: "1.0",
+      messages_total: 1,
+      orders: [blockedOrder],
+      ignored: [],
+      stats: {
+        items_total: blockedOrder.items.length,
+        items_tinggi: 0,
+        items_sedang: 0,
+        items_rendah: 0,
+        items_tidak_dikenali: blockedOrder.items.length,
+        orders_duplicate: 0,
+      },
+    });
+
+    const html = renderToStaticMarkup(
+      createElement(ReviewWorkspace, {
+        poId: 10,
+        poSessionName: "PO Kue Pekan 1",
+        batchId: 3,
+        batchStatus: "staged",
+        approvedAtIso: null,
+        data: dataWithSingleBlocker,
+        catalog: catalog.products.map((p) => ({
+          id: p.id,
+          name: p.name,
+          price: p.price,
+          unit: p.unit,
+        })),
+        onSaveAlias: noopSaveAlias,
+        onApproveImport: noopApprove,
+        onDiscardImport: noopDiscard,
+      }),
+    );
+
+    const buttonTag = extractApproveButtonTag(html);
+    expect(buttonTag).toContain("disabled");
+  });
+
+  it("mengaktifkan tombol Setujui & Simpan Pesanan ketika seluruh pesanan disertakan valid", () => {
+    const validOnlyData = parsedJsonSchema.parse({
+      version: "1.0",
+      messages_total: 1,
+      orders: [sample.orders[0]],
+      ignored: [],
+      stats: {
+        items_total: sample.orders[0].items.length,
+        items_tinggi: sample.orders[0].items.length,
+        items_sedang: 0,
+        items_rendah: 0,
+        items_tidak_dikenali: 0,
+        orders_duplicate: 0,
+      },
+    });
+
+    const html = renderToStaticMarkup(
+      createElement(ReviewWorkspace, {
+        poId: 10,
+        poSessionName: "PO Kue Pekan 1",
+        batchId: 2,
+        batchStatus: "staged",
+        approvedAtIso: null,
+        data: validOnlyData,
+        catalog: catalog.products.map((p) => ({
+          id: p.id,
+          name: p.name,
+          price: p.price,
+          unit: p.unit,
+        })),
+        onSaveAlias: noopSaveAlias,
+        onApproveImport: noopApprove,
+        onDiscardImport: noopDiscard,
+      }),
+    );
+
+    const buttonTag = extractApproveButtonTag(html);
+    expect(buttonTag).not.toBe("");
+    expect(buttonTag).not.toContain("disabled");
+    expect(html).toContain("Siap disimpan");
   });
 });

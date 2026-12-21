@@ -27,6 +27,7 @@ function createMemoryBillingStore() {
       notes: "Alamat: gg mawar no 4",
       paymentStatus: "belum" as "belum" | "dp" | "lunas",
       paidAmount: 0,
+      paymentHint: true,
     },
   ];
 
@@ -121,6 +122,19 @@ describe("isolasi data dan pembaruan status bayar lintas pengguna (FR-02, FR-50.
         store,
       ),
     ).rejects.toMatchObject({ code: "ORDER_NOT_FOUND" });
+  });
+
+  it("menyertakan whatsAppUrl dan badge info paymentHint tanpa mengubah paymentStatus otomatis", async () => {
+    const { store } = createMemoryBillingStore();
+
+    const billing = await getSessionBilling("seller-1", 10, store);
+    expect(billing).not.toBeNull();
+    expect(billing!.orders[0].paymentHint).toBe(true);
+    expect(billing!.orders[0].paymentStatus).toBe("belum");
+    expect(billing!.orders[0].paidAmount).toBe(0);
+    expect(billing!.orders[0].whatsAppUrl).toBe(
+      `https://wa.me/6281234567890?text=${encodeURIComponent(billing!.orders[0].billingText)}`,
+    );
   });
 
   it("memperbarui status dp dan lunas dengan total dihitung dari DB", async () => {
