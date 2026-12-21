@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "messages_total": 3,
+  "orders": [
+    {
+      "temp_id": "m1",
+      "customer_name": "Rina",
+      "customer_phone": null,
+      "customer_key": "rina",
+      "sent_at": "2026-12-06T09:15:00+07:00",
+      "message_hashes": ["a1b2c3d4e5f6..."],
+      "notes": ["Alamat: gg mawar no 4"],
+      "payment_hint": false,
+      "is_duplicate": false,
+      "flags": ["needs_review"],
+      "items": [
+        {
+          "raw_text": "2x brownies chocolate",
+          "name_text": "Brownies Coklat",
+          "qty": 2,
+          "product_id": 12,
+          "product_name": "Brownies Coklat",
+          "confidence": "sedang",
+          "needs_review": true,
+          "reason": "fuzzy_match",
+          "suggestions": [{"product_id": 12, "score": 0.88}]
+        }
+      ]
+    }
+  ],
+  "ignored": [],
+  "stats": {"items_total": 1, "items_tinggi": 0, "items_sedang": 1, "items_rendah": 0, "items_tidak_dikenali": 0, "orders_duplicate": 0}
+}
