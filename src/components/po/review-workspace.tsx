@@ -1,25 +1,42 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, Info, Merge } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useReducer, useRef, useState } from "react";
 import type { ParsedJson } from "@/lib/domain/parser/schema";
 import { IgnoredReasonBadge } from "./review-badges";
 import {
-  type ReviewCatalogProduct,
+  type ReviewProductOption,
   type ReviewTabId,
   buildCatalogMap,
-  computeReviewSummary,
-  filterOrdersByTab,
+  formatSentAtWib,
 } from "./review-helpers";
-import { ReviewOrderCard } from "./review-order-card";
+import { type AliasRowState, ReviewOrderCard } from "./review-order-card";
+import {
+  type SaveAliasActionResult,
+  computeEditableSummary,
+  createInitialReviewState,
+  evaluateApprovalReadiness,
+  filterEditableOrdersByTab,
+  findMergeableCustomerGroups,
+  reviewReducer,
+} from "./review-reducer";
+
+export type BatchStatus = "staged" | "approved" | "discarded";
 
 type ReviewWorkspaceProps = {
-  poId: string;
-  batchId: string;
+  poId: number;
+  poSessionName: string | null;
+  batchId: number;
+  batchStatus: BatchStatus;
+  approvedAtIso: string | null;
   sellerName: string;
   data: ParsedJson;
-  catalog: ReviewCatalogProduct[];
+  catalog: ReviewProductOption[];
+  onSaveAlias: (input: {
+    productId: number;
+    aliasText: string;
+  }) => Promise<SaveAliasActionResult>;
 };
 
 const TAB_ORDER: readonly ReviewTabId[] = [
@@ -31,16 +48,27 @@ const TAB_ORDER: readonly ReviewTabId[] = [
 
 export function ReviewWorkspace({
   poId,
+  poSessionName,
   batchId,
+  batchStatus,
+  approvedAtIso,
   sellerName,
   data,
   catalog,
+  onSaveAlias,
 }: ReviewWorkspaceProps) {
-  const [activeTab, setActiveTab] = useState<ReviewTabId>("all");
-  const [includedDuplicateIds, setIncludedDuplicateIds] = useState<Set<string>>(
-    () => new Set(),
+  const readOnly = batchStatus !== "staged";
+  const [state, dispatch] = useReducer(
+    reviewReducer,
+    data,
+    createInitialReviewState,
   );
+  const [activeTab, setActiveTab] = useState<ReviewTabId>("all");
   const [announcement, setAnnouncement] = useState("");
+  const [aliasFeedbackByItemId, setAliasFeedbackByItemId] = useState<
+    Record<string, AliasRowState>
+  >({});
+
   const tabRefs = useRef<Record<ReviewTabId, HTMLButtonElement | null>>({
     all: null,
     needs_review: null,
@@ -49,21 +77,31 @@ export function ReviewWorkspace({
   });
 
   const catalogMap = useMemo(() => buildCatalogMap(catalog), [catalog]);
-  const summary = useMemo(
-    () => computeReviewSummary(data, includedDuplicateIds),
-    [data, includedDuplicateIds],
-  );
+  const summary = useMemo(() => computeEditableSummary(state), [state]);
   const visibleOrders = useMemo(
     () =>
       activeTab === "ignored"
         ? []
-        : filterOrdersByTab(data.orders, activeTab),
-    [data.orders, activeTab],
+        : filterEditableOrdersByTab(state.orders, activeTab),
+    [state.orders, activeTab],
   );
+  const mergeableGroups = useMemo(
+    () => (readOnly ? [] : findMergeableCustomerGroups(state.orders)),
+    [readOnly, state.orders],
+  );
+  const approvalReadiness = useMemo(
+    () => evaluateApprovalReadiness(state.orders, catalogMap),
+    [state.orders, catalogMap],
+  );
+  const approvedAtWib = formatSentAtWib(approvedAtIso);
 
   const tabs: { id: ReviewTabId; label: string; count: number }[] = [
     { id: "all", label: "Semua", count: summary.ordersTotal },
-    { id: "needs_review", label: "Perlu dicek", count: summary.ordersNeedsReview },
+    {
+      id: "needs_review",
+      label: "Perlu dicek",
+      count: summary.ordersNeedsReview,
+    },
     { id: "duplicate", label: "Duplikat", count: summary.ordersDuplicate },
     { id: "ignored", label: "Diabaikan", count: summary.ignoredTotal },
   ];
@@ -103,26 +141,121 @@ export function ReviewWorkspace({
     }
   };
 
-  const handleToggleDuplicate = (tempId: string, customerLabel: string) => {
-    setIncludedDuplicateIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(tempId)) {
-        next.delete(tempId);
-        setAnnouncement(
-          `Pesanan duplikat ${customerLabel} dikecualikan kembali dari pratinjau.`,
-        );
-      } else {
-        next.add(tempId);
-        setAnnouncement(
-          `Pesanan duplikat ${customerLabel} disertakan di pratinjau lokal.`,
-        );
+  const handleCustomerNameChange = (tempId: string, name: string) => {
+    dispatch({ type: "SET_CUSTOMER_NAME", tempId, name });
+  };
+
+  const handleProductChange = (
+    tempId: string,
+    itemId: string,
+    productId: number | null,
+  ) => {
+    const product = productId !== null ? catalogMap.get(productId) : null;
+    dispatch({
+      type: "SET_ITEM_PRODUCT",
+      tempId,
+      itemId,
+      productId: product ? product.id : null,
+      productName: product ? product.name : null,
+    });
+    // Bersihkan status alias lama untuk baris ini agar penjual bisa menyimpan alias produk baru.
+    setAliasFeedbackByItemId((prev) => {
+      if (!(itemId in prev)) {
+        return prev;
       }
+      const next = { ...prev };
+      delete next[itemId];
       return next;
     });
+    if (product) {
+      setAnnouncement(`Produk diubah menjadi ${product.name}.`);
+    }
+  };
+
+  const handleQtyChange = (
+    tempId: string,
+    itemId: string,
+    qtyInput: string,
+  ) => {
+    dispatch({ type: "SET_ITEM_QTY", tempId, itemId, qtyInput });
+  };
+
+  const handleRemoveItem = (tempId: string, itemId: string) => {
+    dispatch({ type: "REMOVE_ITEM", tempId, itemId });
+    setAnnouncement("Satu baris item dihapus dari pesanan.");
+  };
+
+  const handleAddItem = (tempId: string) => {
+    dispatch({ type: "ADD_MANUAL_ITEM", tempId });
+    setAnnouncement("Satu baris item manual ditambahkan.");
+  };
+
+  const handleToggleDuplicate = (tempId: string, customerLabel: string) => {
+    const target = state.orders.find((order) => order.temp_id === tempId);
+    dispatch({ type: "TOGGLE_DUPLICATE_INCLUDE", tempId });
+    if (target) {
+      setAnnouncement(
+        target.included
+          ? `Pesanan duplikat ${customerLabel} dikecualikan kembali.`
+          : `Pesanan duplikat ${customerLabel} disertakan dalam review.`,
+      );
+    }
+  };
+
+  const handleMergeGroup = (customerKey: string, displayName: string) => {
+    dispatch({ type: "MERGE_CUSTOMER_ORDERS", customerKey });
+    setAnnouncement(
+      `Pesanan atas nama ${displayName} berhasil digabung. Jumlah produk sama telah dijumlahkan.`,
+    );
+  };
+
+  const handleUnmergeOrder = (tempId: string, customerLabel: string) => {
+    dispatch({ type: "UNMERGE_ORDER", tempId });
+    setAnnouncement(
+      `Penggabungan pesanan ${customerLabel} dibatalkan dan dikembalikan seperti semula.`,
+    );
+  };
+
+  const handleSaveAlias = async (
+    itemId: string,
+    productId: number,
+    aliasText: string,
+  ) => {
+    setAliasFeedbackByItemId((prev) => ({
+      ...prev,
+      [itemId]: { status: "saving" },
+    }));
+
+    try {
+      const result = await onSaveAlias({ productId, aliasText });
+      if (result.ok) {
+        setAliasFeedbackByItemId((prev) => ({
+          ...prev,
+          [itemId]: { status: "saved", alias: result.alias },
+        }));
+        setAnnouncement(
+          `Alias "${result.alias}" berhasil disimpan ke katalog.`,
+        );
+      } else {
+        setAliasFeedbackByItemId((prev) => ({
+          ...prev,
+          [itemId]: { status: "error", message: result.message },
+        }));
+        setAnnouncement(result.message);
+      }
+    } catch {
+      const fallback =
+        "Gagal menghubungi server saat menyimpan alias. Editan Anda tetap aman.";
+      setAliasFeedbackByItemId((prev) => ({
+        ...prev,
+        [itemId]: { status: "error", message: fallback },
+      }));
+      setAnnouncement(fallback);
+    }
   };
 
   const isBatchCompletelyEmpty =
-    data.orders.length === 0 && data.ignored.length === 0;
+    state.orders.length === 0 && state.ignored.length === 0;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -135,24 +268,28 @@ export function ReviewWorkspace({
 
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <nav aria-label="Navigasi halaman" className="flex flex-wrap items-center gap-2">
+          <nav
+            aria-label="Navigasi halaman"
+            className="flex flex-wrap items-center gap-2"
+          >
             <Link
               href="/dashboard"
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
+              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
             >
               <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Kembali ke dasbor</span>
             </Link>
             <Link
               href="/products"
-              className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
+              className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-[#F0FDFA] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
             >
               Katalog produk
             </Link>
           </nav>
 
           <p className="text-xs font-medium text-muted-foreground">
-            Penjual: <span className="font-semibold text-foreground">{sellerName}</span>
+            Penjual:{" "}
+            <span className="font-semibold text-foreground">{sellerName}</span>
           </p>
         </div>
       </header>
@@ -170,14 +307,61 @@ export function ReviewWorkspace({
             Review hasil impor chat
           </h1>
           <p className="max-w-3xl text-sm text-muted-foreground sm:text-base">
-            Sesi PO #{poId}, Batch #{batchId}. Halaman ini menampilkan{" "}
-            <strong className="font-semibold text-foreground">
-              data simulasi dari fixture parser
-            </strong>{" "}
-            untuk verifikasi tampilan tahap C0 dan belum menyimpan data ke
-            database.
+            {poSessionName ? `${poSessionName} (PO #${poId})` : `Sesi PO #${poId}`}
+            , Batch #{batchId}.{" "}
+            {readOnly
+              ? "Batch ini sudah selesai diproses sehingga ditampilkan dalam mode baca-saja."
+              : "Periksa dan koreksi hasil parsing sebelum menyetujui pesanan. Perubahan di halaman ini belum tersimpan ke tabel pesanan."}
           </p>
         </section>
+
+        {readOnly ? (
+          <section
+            role="status"
+            aria-label="Status batch baca-saja"
+            className="flex items-start gap-3 rounded-xl border border-[#0F766E] bg-[#CCFBF1]/60 p-4 text-sm text-[#115E59]"
+          >
+            <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-bold">
+                {batchStatus === "approved"
+                  ? "Batch sudah disetujui (mode baca-saja)"
+                  : "Batch sudah dibatalkan (mode baca-saja)"}
+              </p>
+              <p>
+                {batchStatus === "approved"
+                  ? approvedAtWib
+                    ? `Pesanan dari batch ini sudah disetujui pada ${approvedAtWib}. Kontrol edit dan simpan dinonaktifkan.`
+                    : "Pesanan dari batch ini sudah disetujui. Kontrol edit dan simpan dinonaktifkan."
+                  : "Batch impor ini berstatus dibatalkan (discarded) sehingga tidak dapat diedit atau disetujui lagi."}
+              </p>
+            </div>
+          </section>
+        ) : null}
+
+        {!readOnly && catalog.length === 0 ? (
+          <section
+            role="alert"
+            className="flex flex-col gap-3 rounded-xl border border-[#EA580C] bg-[#FFF7ED] p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-start gap-2.5 text-sm text-[#9A3412]">
+              <AlertTriangle
+                className="mt-0.5 h-5 w-5 shrink-0"
+                aria-hidden="true"
+              />
+              <p>
+                Belum ada produk aktif pada katalog akun Anda. Tambahkan produk
+                aktif agar item pesanan dapat dipilih dan dihitung harganya.
+              </p>
+            </div>
+            <Link
+              href="/products"
+              className="inline-flex min-h-[44px] shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-lg bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
+            >
+              Kelola produk
+            </Link>
+          </section>
+        ) : null}
 
         <section aria-label="Ringkasan hasil parsing">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -291,7 +475,7 @@ export function ReviewWorkspace({
               </p>
               <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                 {summary.ordersIncludedDuplicates > 0
-                  ? `${summary.ordersIncludedDuplicates} disertakan di pratinjau`
+                  ? `${summary.ordersIncludedDuplicates} disertakan`
                   : "Dikecualikan secara bawaan"}
               </p>
             </button>
@@ -325,6 +509,62 @@ export function ReviewWorkspace({
             </button>
           </div>
         </section>
+
+        {mergeableGroups.length > 0 ? (
+          <section
+            aria-labelledby="merge-suggestions-heading"
+            className="space-y-3 rounded-xl border-2 border-[#0D9488] bg-[#F0FDFA] p-4 sm:p-5"
+          >
+            <div className="flex items-start gap-2.5">
+              <Merge
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#0F766E]"
+                aria-hidden="true"
+              />
+              <div className="space-y-0.5">
+                <h2
+                  id="merge-suggestions-heading"
+                  className="text-sm font-bold text-foreground sm:text-base"
+                >
+                  Pelanggan sama terdeteksi pada beberapa pesanan
+                </h2>
+                <p className="text-xs text-muted-foreground sm:text-sm">
+                  Penggabungan akan menjumlahkan jumlah item berproduk sama,
+                  menyatukan catatan dan hash pesan, serta dapat dibatalkan
+                  sebelum disetujui.
+                </p>
+              </div>
+            </div>
+
+            <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+              {mergeableGroups.map((group) => (
+                <li
+                  key={group.customerKey}
+                  className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-foreground break-words">
+                      {group.displayName}
+                    </p>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {group.orderCount} pesanan disertakan ({group.itemCount}{" "}
+                      baris item)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleMergeGroup(group.customerKey, group.displayName)
+                    }
+                    className="inline-flex min-h-[44px] shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-lg bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none"
+                  >
+                    <Merge className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Gabung pesanan</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section aria-labelledby="review-list-heading" className="space-y-4">
           <div className="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-end sm:justify-between">
@@ -406,14 +646,14 @@ export function ReviewWorkspace({
                 <div className="mt-4">
                   <Link
                     href="/dashboard"
-                    className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
+                    className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
                   >
                     Kembali ke dasbor
                   </Link>
                 </div>
               </div>
             ) : activeTab === "ignored" ? (
-              data.ignored.length === 0 ? (
+              state.ignored.length === 0 ? (
                 <div className="rounded-xl border border-border bg-card p-6 text-center sm:p-8">
                   <h3 className="text-base font-bold text-foreground">
                     Tidak ada baris yang diabaikan
@@ -426,7 +666,7 @@ export function ReviewWorkspace({
                     <button
                       type="button"
                       onClick={() => selectTab("all")}
-                      className="min-h-[44px] cursor-pointer rounded-lg border-2 border-[#0D9488] bg-card px-4 py-2 text-sm font-semibold text-[#134E4A] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
+                      className="min-h-[44px] cursor-pointer touch-manipulation rounded-lg border-2 border-[#0D9488] bg-card px-4 py-2 text-sm font-semibold text-[#134E4A] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
                     >
                       Lihat semua pesanan
                     </button>
@@ -441,7 +681,7 @@ export function ReviewWorkspace({
                     </p>
                   </div>
                   <ul className="divide-y divide-border">
-                    {data.ignored.map((entry, idx) => (
+                    {state.ignored.map((entry, idx) => (
                       <li
                         key={`ignored-${idx}`}
                         className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
@@ -468,7 +708,7 @@ export function ReviewWorkspace({
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
                   {activeTab === "needs_review"
-                    ? "Seluruh item pada batch ini sudah memiliki keyakinan tinggi dan jumlah lengkap."
+                    ? "Seluruh item pada batch ini sudah memiliki produk terkonfirmasi dan jumlah lengkap."
                     : activeTab === "duplicate"
                       ? "Tidak ada pesan ganda yang terdeteksi pada impor chat ini."
                       : "Coba periksa tab Diabaikan untuk melihat baris chat yang tersaring."}
@@ -479,7 +719,7 @@ export function ReviewWorkspace({
                     onClick={() =>
                       selectTab(activeTab === "all" ? "ignored" : "all")
                     }
-                    className="min-h-[44px] cursor-pointer rounded-lg border-2 border-[#0D9488] bg-card px-4 py-2 text-sm font-semibold text-[#134E4A] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
+                    className="min-h-[44px] cursor-pointer touch-manipulation rounded-lg border-2 border-[#0D9488] bg-card px-4 py-2 text-sm font-semibold text-[#134E4A] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
                   >
                     {activeTab === "all"
                       ? "Lihat baris diabaikan"
@@ -493,9 +733,18 @@ export function ReviewWorkspace({
                   <ReviewOrderCard
                     key={order.temp_id}
                     order={order}
+                    catalog={catalog}
                     catalogMap={catalogMap}
-                    isDuplicateIncluded={includedDuplicateIds.has(order.temp_id)}
+                    readOnly={readOnly}
+                    aliasFeedbackByItemId={aliasFeedbackByItemId}
+                    onCustomerNameChange={handleCustomerNameChange}
+                    onProductChange={handleProductChange}
+                    onQtyChange={handleQtyChange}
+                    onRemoveItem={handleRemoveItem}
+                    onAddItem={handleAddItem}
                     onToggleDuplicate={handleToggleDuplicate}
+                    onUnmergeOrder={handleUnmergeOrder}
+                    onSaveAlias={handleSaveAlias}
                   />
                 ))}
               </div>
@@ -503,43 +752,86 @@ export function ReviewWorkspace({
           </div>
         </section>
 
-        <section
-          aria-labelledby="approve-section-heading"
-          className="rounded-xl border border-border bg-card p-4 sm:p-5"
-        >
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-1">
-              <h2
-                id="approve-section-heading"
-                className="text-base font-bold text-foreground tabular-nums"
-              >
-                Pratinjau keputusan: {summary.ordersIncluded} dari{" "}
-                {summary.ordersTotal} pesanan disertakan
-              </h2>
-              <p
-                id="approve-c0-description"
-                className="text-sm text-muted-foreground"
-              >
-                Masih ada {summary.itemsNeedsReview} baris item perlu dicek.
-                Tahap C0 hanya menampilkan pratinjau statis dari data simulasi;
-                pengeditan item aktif di C1 dan persetujuan simpan ke database
-                aktif di C2.
-              </p>
+        {!readOnly ? (
+          <section
+            aria-labelledby="approve-section-heading"
+            className={`space-y-4 rounded-xl border bg-card p-4 sm:p-5 ${
+              approvalReadiness.canApprove
+                ? "border-2 border-[#0F766E]"
+                : "border-[#EA580C]/70"
+            }`}
+          >
+            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  {approvalReadiness.canApprove ? (
+                    <CheckCircle2
+                      className="h-5 w-5 shrink-0 text-[#0F766E]"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <AlertTriangle
+                      className="h-5 w-5 shrink-0 text-[#9A3412]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <h2
+                    id="approve-section-heading"
+                    className="text-base font-bold text-foreground tabular-nums"
+                  >
+                    {approvalReadiness.canApprove
+                      ? `Syarat persetujuan terpenuhi (${approvalReadiness.includedOrdersCount} pesanan disertakan)`
+                      : `Belum siap disetujui: ${approvalReadiness.blockers.length} syarat belum lengkap`}
+                  </h2>
+                </div>
+
+                <p
+                  id="approve-c1-description"
+                  className="text-sm text-muted-foreground"
+                >
+                  {approvalReadiness.canApprove
+                    ? "Semua pesanan disertakan sudah memiliki nama pelanggan, minimal 1 item, produk aktif, dan jumlah 1 sampai 999. Penyimpanan permanen ke tabel pesanan (approveImport) diaktifkan pada tahap C2."
+                    : "Lengkapi seluruh poin di bawah sebelum pesanan dapat disetujui. Penyimpanan permanen ke tabel pesanan diaktifkan pada tahap C2."}
+                </p>
+              </div>
+
+              <div className="shrink-0">
+                {/* TODO(C2): hubungkan tombol Setujui ke approveImportAction setelah layanan approveImport dan validasi server penuh aktif. */}
+                <button
+                  type="button"
+                  disabled
+                  aria-describedby="approve-c1-description"
+                  className="min-h-[44px] w-full rounded-lg border border-[#64748B] bg-muted px-5 py-2.5 text-sm font-semibold text-[#475569] disabled:cursor-not-allowed md:w-auto"
+                >
+                  {approvalReadiness.canApprove
+                    ? "Setujui pesanan (aktif di C2)"
+                    : "Setujui pesanan (belum lengkap)"}
+                </button>
+              </div>
             </div>
 
-            <div className="shrink-0">
-              {/* TODO(C2): hubungkan ke approveImportAction setelah state edit C1 dan validasi persetujuan selesai. */}
-              <button
-                type="button"
-                disabled
-                aria-describedby="approve-c0-description"
-                className="min-h-[44px] w-full rounded-lg border border-[#64748B] bg-muted px-5 py-2.5 text-sm font-semibold text-[#475569] disabled:cursor-not-allowed md:w-auto"
-              >
-                Setujui pesanan (segera di C2)
-              </button>
-            </div>
-          </div>
-        </section>
+            {!approvalReadiness.canApprove ? (
+              <div className="border-t border-border pt-3">
+                <p className="mb-2 text-xs font-semibold text-[#9A3412]">
+                  Daftar hal yang masih memblokir persetujuan:
+                </p>
+                <ul className="space-y-1 text-xs text-foreground">
+                  {approvalReadiness.blockers.map((blocker, idx) => (
+                    <li
+                      key={`${blocker.orderTempId}-${idx}`}
+                      className="break-words"
+                    >
+                      <span className="font-semibold">
+                        {blocker.orderLabel}:
+                      </span>{" "}
+                      {blocker.reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
       </main>
     </div>
   );

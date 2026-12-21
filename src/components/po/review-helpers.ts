@@ -23,6 +23,13 @@ export const reviewCatalogSchema = z.strictObject({
   products: z.array(reviewCatalogProductSchema),
 });
 
+export type ReviewProductOption = {
+  id: number;
+  name: string;
+  price: number;
+  unit: string | null;
+};
+
 export type ReviewCatalogProduct = z.infer<typeof reviewCatalogProductSchema>;
 
 export type ReviewSummary = {
@@ -106,9 +113,9 @@ const REVIEW_ORDER_FLAGS: ReadonlySet<OrderFlag> = new Set([
   "name_guessed",
 ]);
 
-export function buildCatalogMap(
-  products: readonly ReviewCatalogProduct[],
-): Map<number, ReviewCatalogProduct> {
+export function buildCatalogMap<T extends ReviewProductOption>(
+  products: readonly T[],
+): Map<number, T> {
   return new Map(products.map((product) => [product.id, product]));
 }
 
@@ -186,8 +193,8 @@ export function filterOrdersByTab(
 }
 
 export function calculateItemSubtotal(
-  item: ParsedItem,
-  catalogMap: ReadonlyMap<number, ReviewCatalogProduct>,
+  item: Pick<ParsedItem, "product_id" | "qty">,
+  catalogMap: ReadonlyMap<number, ReviewProductOption>,
 ): ItemPricing {
   if (item.product_id === null) {
     return { unitPrice: null, unit: null, subtotal: null };
@@ -204,8 +211,8 @@ export function calculateItemSubtotal(
 }
 
 export function calculateOrderTotal(
-  order: ParsedOrder,
-  catalogMap: ReadonlyMap<number, ReviewCatalogProduct>,
+  order: { items: readonly Pick<ParsedItem, "product_id" | "qty">[] },
+  catalogMap: ReadonlyMap<number, ReviewProductOption>,
 ): OrderPricing {
   let subtotal = 0;
   let resolvedCount = 0;
@@ -225,8 +232,8 @@ export function calculateOrderTotal(
 }
 
 export function resolveItemSuggestions(
-  item: ParsedItem,
-  catalogMap: ReadonlyMap<number, ReviewCatalogProduct>,
+  item: Pick<ParsedItem, "suggestions">,
+  catalogMap: ReadonlyMap<number, ReviewProductOption>,
 ): ResolvedSuggestion[] {
   const resolved: ResolvedSuggestion[] = [];
   for (const suggestion of item.suggestions) {

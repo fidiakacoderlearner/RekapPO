@@ -1,15 +1,20 @@
+import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { parsePositiveIntParam } from "@/components/po/review-reducer";
 import { ReviewWorkspace } from "@/components/po/review-workspace";
-import { reviewCatalogSchema } from "@/components/po/review-helpers";
+import { importBatches } from "@/db/schema";
 import { requireUser } from "@/lib/data/auth";
+import { getPoSession } from "@/lib/data/po-sessions";
+import { listProducts } from "@/lib/data/products";
+import { db } from "@/lib/db";
 import { parsedJsonSchema } from "@/lib/domain/parser/schema";
-import catalogFixtureRaw from "../../../../../../../tests/fixtures/catalog.json";
-import parsedSampleFixtureRaw from "../../../../../../../tests/fixtures/parsed-sample.json";
+import { saveAliasAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Review Pesanan | RekapPO",
   description:
-    "Periksa hasil parsing chat WhatsApp sebelum pesanan disetujui dan disimpan ke sesi PO.",
+    "Periksa dan koreksi hasil parsing chat WhatsApp sebelum pesanan disetujui dan disimpan ke sesi PO.",
 };
 
 export default async function PoReviewBatchPage({
@@ -20,17 +25,58 @@ export default async function PoReviewBatchPage({
   const user = await requireUser();
   const { poId, batchId } = await params;
 
-  // TODO(C1): muat importBatches.parsedJson dan katalog produk aktif milik user.id dari database.
-  const parsedData = parsedJsonSchema.parse(parsedSampleFixtureRaw);
-  const catalogData = reviewCatalogSchema.parse(catalogFixtureRaw);
+  const poSessionId = parsePositiveIntParam(poId);
+  const batchIdNum = parsePositiveIntParam(batchId);
+  if (poSessionId === null || batchIdNum === null) {
+    notFound();
+  }
+
+  const [[batch], poSession, allProducts] = await Promise.all([
+    db
+      .select({
+        id: importBatches.id,
+        poSessionId: importBatches.poSessionId,
+        parsedJson: importBatches.parsedJson,
+        status: importBatches.status,
+        approvedAt: importBatches.approvedAt,
+      })
+      .from(importBatches)
+      .where(
+        and(
+          eq(importBatches.userId, user.id),
+          eq(importBatches.poSessionId, poSessionId),
+          eq(importBatches.id, batchIdNum),
+        ),
+      ),
+    getPoSession(user.id, poSessionId),
+    listProducts(user.id),
+  ]);
+
+  if (!batch) {
+    notFound();
+  }
+
+  const parsedData = parsedJsonSchema.parse(batch.parsedJson);
+  const activeProducts = allProducts
+    .filter((product) => product.isActive)
+    .map((product) => ({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      unit: product.unit,
+    }));
 
   return (
     <ReviewWorkspace
-      poId={poId}
-      batchId={batchId}
+      poId={poSessionId}
+      poSessionName={poSession?.name ?? null}
+      batchId={batch.id}
+      batchStatus={batch.status}
+      approvedAtIso={batch.approvedAt ? batch.approvedAt.toISOString() : null}
       sellerName={user.name}
       data={parsedData}
-      catalog={catalogData.products}
+      catalog={activeProducts}
+      onSaveAlias={saveAliasAction}
     />
   );
 }
