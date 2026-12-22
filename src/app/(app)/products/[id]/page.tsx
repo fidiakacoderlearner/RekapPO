@@ -44,10 +44,10 @@ export default async function ProductAliasPage({
   }
 
   return (
-    <div className="container mx-auto px-6 py-12 max-w-3xl">
-      <div className="flex justify-between items-center mb-8">
+    <div className="container mx-auto px-4 sm:px-6 py-10 sm:py-12 max-w-3xl">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Alias Produk: {product.name}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Alias Produk: {product.name}</h1>
           <p className="text-muted-foreground">Kelola variasi nama untuk akurasi parser WhatsApp.</p>
         </div>
         <Link href="/products" className="text-sm text-primary font-semibold hover:underline">
@@ -55,37 +55,38 @@ export default async function ProductAliasPage({
         </Link>
       </div>
 
-      <div className="bg-white p-6 rounded-2xl border border-border shadow-sm space-y-6">
-        <form action={handleAddAlias} className="flex gap-4">
-          <input 
-            type="text" 
-            name="alias" 
-            required 
+      <div className="glass-panel-strong p-6 sm:p-8 space-y-6">
+        <form action={handleAddAlias} className="flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            name="alias"
+            required
+            aria-label="Alias produk baru"
             placeholder="Mis: brownis, brs coklat"
-            className="flex-1 p-3 border border-border rounded-lg text-sm"
+            className="glass-input flex-1 text-sm"
           />
-          <button 
+          <button
             type="submit"
-            className="bg-primary text-white px-6 py-3 rounded-lg font-bold hover:bg-primary/95 transition cursor-pointer text-sm"
+            className="glass-btn-primary px-6 py-3 text-sm whitespace-nowrap"
           >
             Tambah Alias
           </button>
         </form>
 
         <div className="border-t border-border pt-6">
-          <h2 className="font-bold mb-4">Daftar Alias Aktif ({aliases.length})</h2>
+          <h2 className="font-bold mb-4 text-foreground">Daftar Alias Aktif ({aliases.length})</h2>
           {aliases.length === 0 ? (
             <p className="text-muted-foreground text-sm">Belum ada alias terdaftar.</p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {aliases.map((a) => (
-                <div key={a.id} className="flex justify-between items-center p-3 border border-border rounded-lg bg-muted/30">
-                  <span className="font-medium text-sm">“{a.alias}”</span>
+                <div key={a.id} className="glass-row flex justify-between items-center p-3.5">
+                  <span className="font-medium text-sm text-foreground">“{a.alias}”</span>
                   <form action={handleDeleteAlias}>
                     <input type="hidden" name="aliasId" value={a.id} />
-                    <button 
-                      type="submit" 
-                      className="text-xs text-destructive hover:underline cursor-pointer font-semibold"
+                    <button
+                      type="submit"
+                      className="text-xs text-destructive hover:underline cursor-pointer font-semibold px-2 py-1 rounded-md"
                     >
                       Hapus
                     </button>

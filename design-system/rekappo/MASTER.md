@@ -164,13 +164,13 @@
 
 ## Style Guidelines
 
-**Style:** Flat Design
+**Style:** Glassmorphism (Light Frosted Teal)
 
-**Keywords:** 2D, minimalist, bold colors, no shadows, clean lines, simple shapes, typography-focused, modern, icon-heavy
+**Keywords:** frosted glass, translucent layers, soft backdrop blur, crisp light borders, ambient teal/peach gradient mesh, layered shadows, clean typography, accessible contrast
 
-**Best For:** Web apps, mobile apps, cross-platform, startup MVPs, user-friendly, SaaS, dashboards, corporate
+**Best For:** Web apps, SaaS, dashboards, modern productivity tools
 
-**Key Effects:** No gradients/shadows, simple hover (color/opacity shift), fast loading, clean transitions (150-200ms ease), minimal icons
+**Key Effects:** Semi-transparent white glass panels (`rgba(255,255,255,0.64–0.78)`), `backdrop-filter: blur(14px–20px) saturate(150%–160%)`, inner top highlight + subtle outer teal border, layered shadows, smooth transitions (180–200ms ease), `prefers-reduced-motion` and `forced-colors: active` fallbacks
 
 ### Page Pattern
 
