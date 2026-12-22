@@ -7,29 +7,31 @@ export default async function DashboardPage() {
   const sessions = await listPoSessions(user.id);
 
   return (
-    <div className="container mx-auto px-6 py-12 max-w-5xl">
-      <div className="flex justify-between items-center mb-12">
-        <h1 className="text-3xl font-bold">Halo, {user.name}</h1>
-        <Link 
-          href="/po/new" 
-          className="bg-primary text-white px-6 py-2 rounded-lg font-bold hover:bg-primary/95 transition cursor-pointer"
+    <div className="container mx-auto px-4 sm:px-6 py-10 sm:py-12 max-w-5xl">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-10">
+        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Halo, {user.name}</h1>
+        <Link
+          href="/po/new"
+          className="glass-btn-primary px-5 py-2.5 text-sm sm:text-base"
         >
           + Sesi PO Baru
         </Link>
       </div>
       
       {sessions.length === 0 ? (
-        <div className="bg-white p-12 rounded-2xl border border-border shadow-sm text-center">
-          <h2 className="text-xl font-semibold mb-2">Belum ada sesi PO</h2>
+        <div className="glass-panel p-10 sm:p-12 text-center">
+          <h2 className="text-xl font-semibold mb-2 text-foreground">Belum ada sesi PO</h2>
           <p className="text-muted-foreground mb-6">Mulai sesi PO pertama Anda untuk mulai merekap pesanan.</p>
-          <Link href="/po/new" className="text-primary font-bold hover:underline">Buat Sesi PO Pertama →</Link>
+          <Link href="/po/new" className="glass-btn-secondary px-5 py-2.5 text-sm font-bold text-primary">
+            Buat Sesi PO Pertama →
+          </Link>
         </div>
       ) : (
         <div className="grid md:grid-cols-2 gap-6">
           {sessions.map((s) => (
-            <Link href={`/po/${s.id}`} key={s.id} className="block group">
-              <div className="bg-white p-6 rounded-2xl border border-border shadow-sm group-hover:border-primary transition">
-                <h3 className="text-lg font-bold mb-1">{s.name}</h3>
+            <Link href={`/po/${s.id}`} key={s.id} className="block group rounded-2xl">
+              <div className="glass-card p-6">
+                <h3 className="text-lg font-bold mb-1 text-foreground group-hover:text-primary transition-colors">{s.name}</h3>
                 <p className="text-sm text-muted-foreground mb-4">Tutup: {new Date(s.closesOn).toLocaleDateString("id-ID")}</p>
                 <div className="text-sm font-semibold text-primary">Lihat Detail →</div>
               </div>

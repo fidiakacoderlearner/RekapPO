@@ -32,77 +32,75 @@ export default async function ProductsPage() {
   }
 
   return (
-    <div className="container mx-auto px-6 py-12 max-w-5xl">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold">Kelola Produk</h1>
-          <p className="text-muted-foreground">Daftar produk PO dan harga satuan.</p>
-        </div>
-        <Link href="/dashboard" className="text-sm text-primary font-semibold hover:underline">
-          ← Kembali ke Dashboard
-        </Link>
+    <div className="container mx-auto px-4 sm:px-6 py-10 sm:py-12 max-w-5xl">
+      <div className="mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Kelola Produk</h1>
+        <p className="text-muted-foreground">Daftar produk PO dan harga satuan.</p>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-8">
-        <div className="bg-white p-6 rounded-2xl border border-border shadow-sm h-fit">
-          <h2 className="text-lg font-bold mb-4">Tambah Produk Baru</h2>
+      <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
+        <div className="glass-panel-strong p-6 h-fit">
+          <h2 className="text-lg font-bold mb-4 text-foreground">Tambah Produk Baru</h2>
           <form action={handleCreateProduct} className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold mb-1">Nama Produk</label>
-              <input 
-                type="text" 
-                name="name" 
-                required 
+              <label htmlFor="product-name" className="block text-sm font-semibold mb-1.5 text-foreground">Nama Produk</label>
+              <input
+                id="product-name"
+                type="text"
+                name="name"
+                required
                 placeholder="Mis: Brownies Coklat"
-                className="w-full p-3 border border-border rounded-lg text-sm"
+                className="glass-input text-sm"
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold mb-1">Harga (Rp)</label>
-              <input 
-                type="number" 
-                name="price" 
-                required 
+              <label htmlFor="product-price" className="block text-sm font-semibold mb-1.5 text-foreground">Harga (Rp)</label>
+              <input
+                id="product-price"
+                type="number"
+                name="price"
+                required
                 min="0"
                 placeholder="Mis: 35000"
-                className="w-full p-3 border border-border rounded-lg text-sm"
+                className="glass-input text-sm"
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold mb-1">Satuan (Opsional)</label>
-              <input 
-                type="text" 
-                name="unit" 
+              <label htmlFor="product-unit" className="block text-sm font-semibold mb-1.5 text-foreground">Satuan (Opsional)</label>
+              <input
+                id="product-unit"
+                type="text"
+                name="unit"
                 placeholder="Mis: loyang / pcs / box"
-                className="w-full p-3 border border-border rounded-lg text-sm"
+                className="glass-input text-sm"
               />
             </div>
-            <button 
+            <button
               type="submit"
-              className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/95 transition cursor-pointer"
+              className="glass-btn-primary w-full py-3"
             >
               Simpan Produk
             </button>
           </form>
         </div>
 
-        <div className="md:col-span-2 bg-white p-6 rounded-2xl border border-border shadow-sm">
-          <h2 className="text-lg font-bold mb-4">Katalog Produk ({productList.length})</h2>
+        <div className="md:col-span-2 glass-panel p-6">
+          <h2 className="text-lg font-bold mb-4 text-foreground">Katalog Produk ({productList.length})</h2>
           {productList.length === 0 ? (
             <p className="text-muted-foreground text-sm py-8 text-center">Belum ada produk. Tambahkan produk di samping.</p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {productList.map((p) => (
-                <div key={p.id} className="flex justify-between items-center p-4 border border-border rounded-xl">
+                <div key={p.id} className="glass-row flex flex-wrap justify-between items-center gap-3 p-4">
                   <div>
                     <h3 className="font-bold text-foreground">{p.name}</h3>
                     <p className="text-sm text-muted-foreground">
                       Rp {p.price.toLocaleString("id-ID")}{p.unit ? ` / ${p.unit}` : ""}
                     </p>
                   </div>
-                  <Link 
+                  <Link
                     href={`/products/${p.id}`}
-                    className="text-xs bg-muted text-muted-foreground px-3 py-1.5 rounded-md font-semibold hover:bg-border transition cursor-pointer"
+                    className="glass-btn-secondary text-xs px-3 py-1.5"
                   >
                     Kelola Alias
                   </Link>

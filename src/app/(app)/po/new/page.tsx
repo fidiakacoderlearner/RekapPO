@@ -25,24 +25,24 @@ export default async function NewPoPage() {
   }
 
   return (
-    <div className="container mx-auto px-6 py-12 max-w-xl">
-      <h1 className="text-2xl font-bold mb-8">Buat Sesi PO Baru</h1>
-      <form action={handleCreate} className="bg-white p-8 rounded-2xl border border-border shadow-sm space-y-6">
+    <div className="container mx-auto px-4 sm:px-6 py-10 sm:py-12 max-w-xl">
+      <h1 className="text-2xl sm:text-3xl font-bold mb-8 text-foreground">Buat Sesi PO Baru</h1>
+      <form action={handleCreate} className="glass-panel-strong p-6 sm:p-8 space-y-6">
         <div>
-          <label className="block text-sm font-semibold mb-2">Nama Sesi</label>
-          <input type="text" name="name" required className="w-full p-3 border border-border rounded-lg" placeholder="Mis: PO Kue Lebaran" />
+          <label htmlFor="po-name" className="block text-sm font-semibold mb-2 text-foreground">Nama Sesi</label>
+          <input id="po-name" type="text" name="name" required className="glass-input" placeholder="Mis: PO Kue Lebaran" />
         </div>
         <div>
-          <label className="block text-sm font-semibold mb-2">Tanggal Tutup</label>
-          <input type="date" name="closesOn" required className="w-full p-3 border border-border rounded-lg" />
+          <label htmlFor="po-closes" className="block text-sm font-semibold mb-2 text-foreground">Tanggal Tutup</label>
+          <input id="po-closes" type="date" name="closesOn" required className="glass-input" />
         </div>
         <div>
-          <label className="block text-sm font-semibold mb-2">Tanggal Kirim/Ambil</label>
-          <input type="date" name="deliveryOn" className="w-full p-3 border border-border rounded-lg" />
+          <label htmlFor="po-delivery" className="block text-sm font-semibold mb-2 text-foreground">Tanggal Kirim/Ambil</label>
+          <input id="po-delivery" type="date" name="deliveryOn" className="glass-input" />
         </div>
-        <div className="flex gap-4">
-          <Link href="/dashboard" className="flex-1 text-center py-3 rounded-lg border border-border font-bold">Batal</Link>
-          <button type="submit" className="flex-1 bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/95">Simpan</button>
+        <div className="flex gap-3 pt-2">
+          <Link href="/dashboard" className="glass-btn-secondary flex-1 py-3">Batal</Link>
+          <button type="submit" className="glass-btn-primary flex-1 py-3">Simpan</button>
         </div>
       </form>
     </div>

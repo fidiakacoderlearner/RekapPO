@@ -28,37 +28,46 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-6">
-      <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-xl border border-border">
-        <h1 className="text-3xl font-bold mb-2">Masuk ke RekapPO</h1>
+    <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 py-12">
+      <div className="max-w-md w-full glass-panel-strong p-7 sm:p-9">
+        <Link href="/" className="inline-block text-sm font-bold text-primary mb-5 hover:underline">
+          ← RekapPO
+        </Link>
+        <h1 className="text-3xl font-bold mb-2 text-foreground">Masuk ke RekapPO</h1>
         <p className="text-muted-foreground mb-8">Selamat datang kembali, Penjual!</p>
         
-        <form onSubmit={handleLogin} className="space-y-6">
+        <form onSubmit={handleLogin} className="space-y-5">
           <div>
-            <label className="block text-sm font-semibold mb-2">Email</label>
-            <input 
-              type="email" 
-              className="w-full p-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+            <label htmlFor="login-email" className="block text-sm font-semibold mb-2 text-foreground">Email</label>
+            <input
+              id="login-email"
+              type="email"
+              className="glass-input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold mb-2">Password</label>
-            <input 
-              type="password" 
-              className="w-full p-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+            <label htmlFor="login-password" className="block text-sm font-semibold mb-2 text-foreground">Password</label>
+            <input
+              id="login-password"
+              type="password"
+              className="glass-input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
-          {error && <p className="text-destructive text-sm font-medium">{error}</p>}
+          {error && (
+            <p role="alert" className="text-destructive text-sm font-medium bg-red-50/85 border border-red-200/80 rounded-lg px-3 py-2">
+              {error}
+            </p>
+          )}
           <SubmitButton label="Masuk" />
         </form>
         
-        <p className="mt-8 text-center text-sm">
+        <p className="mt-8 text-center text-sm text-muted-foreground">
           Belum punya akun? <Link href="/register" className="text-primary font-bold hover:underline">Daftar sekarang</Link>
         </p>
       </div>
