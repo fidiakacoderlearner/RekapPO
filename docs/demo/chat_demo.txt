@@ -1,0 +1,30 @@
+WhatsApp Chat Demo — RekapPO
+
+--- Android format ---
+6/12/2026, 11:35 - Dewi: 2x brownis coklat
+alamat: jalan mawar nomor 4
+
+--- Mixed Android/iOS ---
+[10/11/2026, 8:37:46] Siti: bolu pandan 3 loyang
+sudah transfer dp
+
+15/12/2026, 17:03 - Budi: brownies keju 1 bolu pandhan 2
+
+--- Android format ---
+8/12/2026, 15:16 - Bagus: lemper ayam 10 pcs
+
+--- iOS format ---
+21/12/2026, 17:11 - Lia: 2x brownis coklat
+
+--- Android format ---
+30/11/2026, 19:20 - Andi: 1 brownies keju
+nama: Budi Santoso
+kirim ke Jl. Kemang Raya, jam 5 sore
+
+--- Teks bebas (mode free-form) ---
+Dewi Santoso
+2x lap legit
+kirim jam 9 pagi
+
+--- Ketidakjelasan (memicu needs_review) ---
+2x brownis coklat lapis legit 3x
